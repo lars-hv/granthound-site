@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#213777"/>
+  <g style="--sk-app-ink: #afc4ff" transform="translate(5 5) scale(.84375)"><path fill="var(--sk-app-ink, #afc4ff)" fill-rule="evenodd" d="M4 57 Q15 45 18 29 Q20 17 30 14 Q40 10 46 20 Q48 23 55 24 L61 25 Q62 30 57 32 L55 33 A7 7 0 1 1 44 34 L38 32 Q33 33 31 39 L26 57 Z
+M29 17 Q25 18 23 25 L18 37 Q25 39 29 30 Q32 22 31 18 Z
+M48 40 A2.7 2.7 0 1 0 53.4 40 A2.7 2.7 0 1 0 48 40 Z"/></g>
+</svg>

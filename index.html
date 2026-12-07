@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en" data-skin="courier">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#213777">
+  <title>Grant Hound · Money without giving up shares.</title>
+  <meta name="description" content="Your AI finds the grants you qualify for, drafts them and follows up.">
+  <meta property="og:title" content="Grant Hound · Money without giving up shares.">
+  <meta property="og:description" content="Your AI finds the grants you qualify for, drafts them and follows up.">
+  <link rel="canonical" href="https://granthound.dev/">
+  <link rel="icon" href="assets/icon-a.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/structure.css">
+  <link rel="stylesheet" href="assets/focal.css">
+  <link rel="stylesheet" href="assets/domain-box.css">
+  <link rel="stylesheet" href="assets/grant-hound.css">
+  <script defer src="assets/waitlist.js"></script>
+</head>
+<body class="kit-layout">
+  <svg class="symbols" aria-hidden="true"><defs>
+    <symbol id="flag-SE" viewBox="0 0 16 10"><path fill="#006aa7" d="M0 0h16v10H0z"/><path fill="#fecc02" d="M5 0h2v10H5zM0 4h16v2H0z"/></symbol>
+    <symbol id="flag-NO" viewBox="0 0 22 16"><path fill="#ba0c2f" d="M0 0h22v16H0z"/><path fill="white" d="M6 0h4v16H6zM0 6h22v4H0z"/><path fill="#00205b" d="M7 0h2v16H7zM0 7h22v2H0z"/></symbol>
+    <symbol id="flag-EU" viewBox="0 0 30 20"><path fill="#039" d="M0 0h30v20H0z"/><path fill="#fc0" d="M21.00,8.80 21.27,9.63 22.14,9.63 21.44,10.14 21.71,10.97 21.00,10.46 20.29,10.97 20.56,10.14 19.86,9.63 20.73,9.63Z M20.20,11.80 20.47,12.63 21.34,12.63 20.63,13.14 20.90,13.97 20.20,13.46 19.49,13.97 19.76,13.14 19.05,12.63 19.93,12.63Z M18.00,14.00 18.27,14.83 19.14,14.83 18.44,15.34 18.71,16.17 18.00,15.65 17.29,16.17 17.56,15.34 16.86,14.83 17.73,14.83Z M15.00,14.80 15.27,15.63 16.14,15.63 15.44,16.14 15.71,16.97 15.00,16.46 14.29,16.97 14.56,16.14 13.86,15.63 14.73,15.63Z M12.00,14.00 12.27,14.83 13.14,14.83 12.44,15.34 12.71,16.17 12.00,15.65 11.29,16.17 11.56,15.34 10.86,14.83 11.73,14.83Z M9.80,11.80 10.07,12.63 10.95,12.63 10.24,13.14 10.51,13.97 9.80,13.46 9.10,13.97 9.37,13.14 8.66,12.63 9.53,12.63Z M9.00,8.80 9.27,9.63 10.14,9.63 9.44,10.14 9.71,10.97 9.00,10.46 8.29,10.97 8.56,10.14 7.86,9.63 8.73,9.63Z M9.80,5.80 10.07,6.63 10.95,6.63 10.24,7.14 10.51,7.97 9.80,7.46 9.10,7.97 9.37,7.14 8.66,6.63 9.53,6.63Z M12.00,3.60 12.27,4.43 13.14,4.43 12.44,4.95 12.71,5.77 12.00,5.26 11.29,5.77 11.56,4.95 10.86,4.43 11.73,4.43Z M15.00,2.80 15.27,3.63 16.14,3.63 15.44,4.14 15.71,4.97 15.00,4.46 14.29,4.97 14.56,4.14 13.86,3.63 14.73,3.63Z M18.00,3.60 18.27,4.43 19.14,4.43 18.44,4.95 18.71,5.77 18.00,5.26 17.29,5.77 17.56,4.95 16.86,4.43 17.73,4.43Z M20.20,5.80 20.47,6.63 21.34,6.63 20.63,7.14 20.90,7.97 20.20,7.46 19.49,7.97 19.76,7.14 19.05,6.63 19.93,6.63Z"/></symbol>
+    <symbol id="flag-US" viewBox="0 0 123.5 65"><path fill="white" d="M0 0h123.5v65H0z"/><path fill="none" stroke="#b31942" stroke-width="5" d="M0 2.5h123.5 M0 12.5h123.5 M0 22.5h123.5 M0 32.5h123.5 M0 42.5h123.5 M0 52.5h123.5 M0 62.5h123.5"/><path fill="#0a3161" d="M0 0h49.4v35H0z"/><path fill="white" d="M4.00,0.70 4.31,1.67 5.33,1.67 4.51,2.27 4.82,3.23 4.00,2.63 3.18,3.23 3.49,2.27 2.67,1.67 3.69,1.67Z M12.00,0.70 12.31,1.67 13.33,1.67 12.51,2.27 12.82,3.23 12.00,2.63 11.18,3.23 11.49,2.27 10.67,1.67 11.69,1.67Z M20.00,0.70 20.31,1.67 21.33,1.67 20.51,2.27 20.82,3.23 20.00,2.63 19.18,3.23 19.49,2.27 18.67,1.67 19.69,1.67Z M28.00,0.70 28.31,1.67 29.33,1.67 28.51,2.27 28.82,3.23 28.00,2.63 27.18,3.23 27.49,2.27 26.67,1.67 27.69,1.67Z M36.00,0.70 36.31,1.67 37.33,1.67 36.51,2.27 36.82,3.23 36.00,2.63 35.18,3.23 35.49,2.27 34.67,1.67 35.69,1.67Z M44.00,0.70 44.31,1.67 45.33,1.67 44.51,2.27 44.82,3.23 44.00,2.63 43.18,3.23 43.49,2.27 42.67,1.67 43.69,1.67Z M8.00,3.55 8.31,4.52 9.33,4.52 8.51,5.12 8.82,6.08 8.00,5.48 7.18,6.08 7.49,5.12 6.67,4.52 7.69,4.52Z M16.00,3.55 16.31,4.52 17.33,4.52 16.51,5.12 16.82,6.08 16.00,5.48 15.18,6.08 15.49,5.12 14.67,4.52 15.69,4.52Z M24.00,3.55 24.31,4.52 25.33,4.52 24.51,5.12 24.82,6.08 24.00,5.48 23.18,6.08 23.49,5.12 22.67,4.52 23.69,4.52Z M32.00,3.55 32.31,4.52 33.33,4.52 32.51,5.12 32.82,6.08 32.00,5.48 31.18,6.08 31.49,5.12 30.67,4.52 31.69,4.52Z M40.00,3.55 40.31,4.52 41.33,4.52 40.51,5.12 40.82,6.08 40.00,5.48 39.18,6.08 39.49,5.12 38.67,4.52 39.69,4.52Z M4.00,6.40 4.31,7.37 5.33,7.37 4.51,7.97 4.82,8.93 4.00,8.33 3.18,8.93 3.49,7.97 2.67,7.37 3.69,7.37Z M12.00,6.40 12.31,7.37 13.33,7.37 12.51,7.97 12.82,8.93 12.00,8.33 11.18,8.93 11.49,7.97 10.67,7.37 11.69,7.37Z M20.00,6.40 20.31,7.37 21.33,7.37 20.51,7.97 20.82,8.93 20.00,8.33 19.18,8.93 19.49,7.97 18.67,7.37 19.69,7.37Z M28.00,6.40 28.31,7.37 29.33,7.37 28.51,7.97 28.82,8.93 28.00,8.33 27.18,8.93 27.49,7.97 26.67,7.37 27.69,7.37Z M36.00,6.40 36.31,7.37 37.33,7.37 36.51,7.97 36.82,8.93 36.00,8.33 35.18,8.93 35.49,7.97 34.67,7.37 35.69,7.37Z M44.00,6.40 44.31,7.37 45.33,7.37 44.51,7.97 44.82,8.93 44.00,8.33 43.18,8.93 43.49,7.97 42.67,7.37 43.69,7.37Z M8.00,9.25 8.31,10.22 9.33,10.22 8.51,10.82 8.82,11.78 8.00,11.18 7.18,11.78 7.49,10.82 6.67,10.22 7.69,10.22Z M16.00,9.25 16.31,10.22 17.33,10.22 16.51,10.82 16.82,11.78 16.00,11.18 15.18,11.78 15.49,10.82 14.67,10.22 15.69,10.22Z M24.00,9.25 24.31,10.22 25.33,10.22 24.51,10.82 24.82,11.78 24.00,11.18 23.18,11.78 23.49,10.82 22.67,10.22 23.69,10.22Z M32.00,9.25 32.31,10.22 33.33,10.22 32.51,10.82 32.82,11.78 32.00,11.18 31.18,11.78 31.49,10.82 30.67,10.22 31.69,10.22Z M40.00,9.25 40.31,10.22 41.33,10.22 40.51,10.82 40.82,11.78 40.00,11.18 39.18,11.78 39.49,10.82 38.67,10.22 39.69,10.22Z M4.00,12.10 4.31,13.07 5.33,13.07 4.51,13.67 4.82,14.63 4.00,14.03 3.18,14.63 3.49,13.67 2.67,13.07 3.69,13.07Z M12.00,12.10 12.31,13.07 13.33,13.07 12.51,13.67 12.82,14.63 12.00,14.03 11.18,14.63 11.49,13.67 10.67,13.07 11.69,13.07Z M20.00,12.10 20.31,13.07 21.33,13.07 20.51,13.67 20.82,14.63 20.00,14.03 19.18,14.63 19.49,13.67 18.67,13.07 19.69,13.07Z M28.00,12.10 28.31,13.07 29.33,13.07 28.51,13.67 28.82,14.63 28.00,14.03 27.18,14.63 27.49,13.67 26.67,13.07 27.69,13.07Z M36.00,12.10 36.31,13.07 37.33,13.07 36.51,13.67 36.82,14.63 36.00,14.03 35.18,14.63 35.49,13.67 34.67,13.07 35.69,13.07Z M44.00,12.10 44.31,13.07 45.33,13.07 44.51,13.67 44.82,14.63 44.00,14.03 43.18,14.63 43.49,13.67 42.67,13.07 43.69,13.07Z M8.00,14.95 8.31,15.92 9.33,15.92 8.51,16.52 8.82,17.48 8.00,16.88 7.18,17.48 7.49,16.52 6.67,15.92 7.69,15.92Z M16.00,14.95 16.31,15.92 17.33,15.92 16.51,16.52 16.82,17.48 16.00,16.88 15.18,17.48 15.49,16.52 14.67,15.92 15.69,15.92Z M24.00,14.95 24.31,15.92 25.33,15.92 24.51,16.52 24.82,17.48 24.00,16.88 23.18,17.48 23.49,16.52 22.67,15.92 23.69,15.92Z M32.00,14.95 32.31,15.92 33.33,15.92 32.51,16.52 32.82,17.48 32.00,16.88 31.18,17.48 31.49,16.52 30.67,15.92 31.69,15.92Z M40.00,14.95 40.31,15.92 41.33,15.92 40.51,16.52 40.82,17.48 40.00,16.88 39.18,17.48 39.49,16.52 38.67,15.92 39.69,15.92Z M4.00,17.80 4.31,18.77 5.33,18.77 4.51,19.37 4.82,20.33 4.00,19.73 3.18,20.33 3.49,19.37 2.67,18.77 3.69,18.77Z M12.00,17.80 12.31,18.77 13.33,18.77 12.51,19.37 12.82,20.33 12.00,19.73 11.18,20.33 11.49,19.37 10.67,18.77 11.69,18.77Z M20.00,17.80 20.31,18.77 21.33,18.77 20.51,19.37 20.82,20.33 20.00,19.73 19.18,20.33 19.49,19.37 18.67,18.77 19.69,18.77Z M28.00,17.80 28.31,18.77 29.33,18.77 28.51,19.37 28.82,20.33 28.00,19.73 27.18,20.33 27.49,19.37 26.67,18.77 27.69,18.77Z M36.00,17.80 36.31,18.77 37.33,18.77 36.51,19.37 36.82,20.33 36.00,19.73 35.18,20.33 35.49,19.37 34.67,18.77 35.69,18.77Z M44.00,17.80 44.31,18.77 45.33,18.77 44.51,19.37 44.82,20.33 44.00,19.73 43.18,20.33 43.49,19.37 42.67,18.77 43.69,18.77Z M8.00,20.65 8.31,21.62 9.33,21.62 8.51,22.22 8.82,23.18 8.00,22.58 7.18,23.18 7.49,22.22 6.67,21.62 7.69,21.62Z M16.00,20.65 16.31,21.62 17.33,21.62 16.51,22.22 16.82,23.18 16.00,22.58 15.18,23.18 15.49,22.22 14.67,21.62 15.69,21.62Z M24.00,20.65 24.31,21.62 25.33,21.62 24.51,22.22 24.82,23.18 24.00,22.58 23.18,23.18 23.49,22.22 22.67,21.62 23.69,21.62Z M32.00,20.65 32.31,21.62 33.33,21.62 32.51,22.22 32.82,23.18 32.00,22.58 31.18,23.18 31.49,22.22 30.67,21.62 31.69,21.62Z M40.00,20.65 40.31,21.62 41.33,21.62 40.51,22.22 40.82,23.18 40.00,22.58 39.18,23.18 39.49,22.22 38.67,21.62 39.69,21.62Z M4.00,23.50 4.31,24.47 5.33,24.47 4.51,25.07 4.82,26.03 4.00,25.43 3.18,26.03 3.49,25.07 2.67,24.47 3.69,24.47Z M12.00,23.50 12.31,24.47 13.33,24.47 12.51,25.07 12.82,26.03 12.00,25.43 11.18,26.03 11.49,25.07 10.67,24.47 11.69,24.47Z M20.00,23.50 20.31,24.47 21.33,24.47 20.51,25.07 20.82,26.03 20.00,25.43 19.18,26.03 19.49,25.07 18.67,24.47 19.69,24.47Z M28.00,23.50 28.31,24.47 29.33,24.47 28.51,25.07 28.82,26.03 28.00,25.43 27.18,26.03 27.49,25.07 26.67,24.47 27.69,24.47Z M36.00,23.50 36.31,24.47 37.33,24.47 36.51,25.07 36.82,26.03 36.00,25.43 35.18,26.03 35.49,25.07 34.67,24.47 35.69,24.47Z M44.00,23.50 44.31,24.47 45.33,24.47 44.51,25.07 44.82,26.03 44.00,25.43 43.18,26.03 43.49,25.07 42.67,24.47 43.69,24.47Z"/></symbol>
+    <symbol id="hound" viewBox="0 0 64 64">
+  <path fill="var(--sk-app-ink, #25439b)" fill-rule="evenodd" d="M4 57 Q15 45 18 29 Q20 17 30 14 Q40 10 46 20 Q48 23 55 24 L61 25 Q62 30 57 32 L55 33 A7 7 0 1 1 44 34 L38 32 Q33 33 31 39 L26 57 Z
+M29 17 Q25 18 23 25 L18 37 Q25 39 29 30 Q32 22 31 18 Z
+M48 40 A2.7 2.7 0 1 0 53.4 40 A2.7 2.7 0 1 0 48 40 Z"/>
+    </symbol>
+  </defs></svg>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <main id="main" tabindex="-1">
+    <section class="band-paper" data-section="hero" aria-labelledby="hero-title">
+      <div class="wrap">
+        <header class="stack">
+          <span class="brand"><img src="assets/icon-a.svg" width="64" height="64" alt="">Grant Hound</span>
+          <p class="kicker"><em>The grant deadline passed. Again.</em></p>
+          <h1 id="hero-title">MONEY WITHOUT GIVING UP SHARES.</h1>
+          <!-- H1 B: YOUR AI FETCHES THE GRANTS. -->
+          <p class="subline">Your AI finds the grants you qualify for, drafts them and follows up.</p>
+        </header>
+        <div class="kit-hero">
+          <div class="form-card stack domain-box">
+            <form class="watch-field" novalidate>
+              <label for="email">Email</label>
+              <div class="watch-controls">
+                <input id="email" type="email" autocomplete="email" placeholder="you@company.com" required autocapitalize="none" spellcheck="false" aria-describedby="email-hint waitlist-result">
+                <button class="action" type="submit">Join the waitlist</button>
+              </div>
+              <input type="text" name="website" hidden tabindex="-1" autocomplete="off">
+              <p class="small" id="email-hint">One email when it opens.</p>
+            </form>
+            <p class="domain-status small" id="waitlist-result" role="status" tabindex="-1"></p>
+          </div>
+          <div class="rider" aria-hidden="true"><svg viewBox="0 0 64 64"><use href="#hound"/></svg></div>
+        </div>
+      </div>
+    </section>
+    <section class="band band-paper" data-section="steps" aria-labelledby="steps-title">
+      <div class="wrap">
+        <h2 id="steps-title">Too busy for grants? Hand them to your AI.</h2>
+        <ol class="step-list numbered" role="list">
+          <li><h3>Connect your agent.</h3><p>Claude, ChatGPT or any agent that speaks MCP.</p></li>
+          <li><h3>It finds the money.</h3><p>What you qualify for, ranked by dollars per hour of your time.</p></li>
+          <li><h3>It drafts the application.</h3><p>In the funder's own form. You review and submit.</p></li>
+          <li><h3>It follows up.</h3><p>Deadlines, reports and payouts.</p></li>
+        </ol>
+      </div>
+    </section>
+    <section class="band band-paper" data-section="coverage" aria-labelledby="coverage-title">
+      <div class="wrap stack">
+        <h2 id="coverage-title">29 programs. One list. In USD.</h2>
+        <p class="subline">Grants, free compute, cloud credits and tax relief.</p>
+        <p><span class="region">Sweden <svg class="flag" role="img" aria-label="Sweden" viewBox="0 0 16 10"><use href="#flag-SE"/></svg></span> · <span class="region">Norway <svg class="flag" role="img" aria-label="Norway" viewBox="0 0 22 16"><use href="#flag-NO"/></svg></span> · <span class="region">EU <svg class="flag" role="img" aria-label="European Union" viewBox="0 0 30 20"><use href="#flag-EU"/></svg></span> · <span class="region">US <svg class="flag" role="img" aria-label="United States" viewBox="0 0 123.5 65"><use href="#flag-US"/></svg>.</span> More countries next.</p>
+        <p class="form-card"><strong>Vinnova Innovativa <span class="flag-word">Startups <svg class="flag" role="img" aria-label="Sweden" viewBox="0 0 16 10"><use href="#flag-SE"/></svg></span></strong> · up to $48k · closes <time datetime="2027-01-12T14:00">Tue 12 Jan 2027, 14:00</time></p>
+      </div>
+    </section>
+    <section class="band band-brand" id="proof" data-section="proof" aria-labelledby="proof-title">
+      <div class="wrap">
+        <p class="stamp" id="ask-title">OUR OWN LIST · <time datetime="2026-12-07">7 DEC 2026</time></p>
+        <h2 id="proof-title">23 programs open for our own startup.</h2>
+        <div class="split ask-layout">
+          <figure>
+            <div class="phone" data-focal="phone">
+              <div class="screen hunt-display">
+                <div class="chat-canvas">
+                  <div class="status-bar" aria-hidden="true">
+                      <span>9:41</span><i class="island"></i>
+                      <svg viewBox="0 0 53 13" fill="currentColor" aria-hidden="true">
+                        <path d="M0 9h2.5v3H0zm4-2.5h2.5V12H4zM8 4h2.5v8H8zm4-3h2.5v11H12z"/>
+                        <path d="M18 4.6a9.4 9.4 0 0 1 13 0m-10.6 2.5a5.9 5.9 0 0 1 8.2 0m-5.8 2.4a2.4 2.4 0 0 1 3.4 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                        <rect x="35" y="2.5" width="15" height="8.5" rx="2" fill="none" stroke="currentColor"/>
+                        <rect x="36.6" y="4.1" width="11.8" height="5.3" rx="1"/><path d="M51 5v3" stroke="currentColor"/>
+                      </svg>
+                    </div>
+                  <div class="phone-content thread">
+                    <div class="message outgoing"><p class="bubble">I have a day. Which grant should I start with?</p></div>
+                    <div class="message incoming">
+                      <p class="tool-chip"><span class="hound-emblem"><img src="assets/mark-a.svg" width="20" height="20" alt=""></span>Grant Hound · checking 29 programs</p>
+                      <div class="product-card reply">
+                        <strong>EuroHPC AI <span class="flag-word">Factories <svg class="flag" role="img" aria-label="European Union" viewBox="0 0 30 20"><use href="#flag-EU"/></svg></span></strong>
+                        <p class="quote">About $100,000 of GPU time · 62% chance · about 8 hours</p>
+                      </div>
+                    </div>
+                    <div class="message outgoing"><p class="bubble">Draft it.</p></div>
+                    <p class="message incoming receipt">Draft ready. Answer 2 questions, then you submit.</p>
+                  </div>
+                  <div class="phone-bottom composer"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>Ask anything</div>
+                  <div class="home-bar"></div>
+                </div>
+              </div>
+            </div>
+            <figcaption>The chat we are building, with Skena's real numbers.</figcaption>
+          </figure>
+          <div class="price-card checks">
+            <h3>Top grants, dollars per hour of work</h3>
+            <dl class="price-lines">
+              <div class="cheapest"><dt>EuroHPC AI <span class="flag-word">Factories <svg class="flag" role="img" aria-label="European Union" viewBox="0 0 30 20"><use href="#flag-EU"/></svg></span></dt><dd>$7.7k</dd></div>
+              <div><dt><span class="flag-word">Eurostars <svg class="flag" role="img" aria-label="European Union" viewBox="0 0 30 20"><use href="#flag-EU"/></svg></span></dt><dd>$690</dd></div>
+              <div><dt>Almi <span class="grant-compound" lang="sv">Verifierings<wbr><span class="flag-word">medel <svg class="flag" role="img" aria-label="Sweden" viewBox="0 0 16 10"><use href="#flag-SE"/></svg></span></span></dt><dd>$600</dd></div>
+            </dl>
+            <p class="checks-note">Amount × chance ÷ hours of your work.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <div class="band-paper" data-section="trust">
+      <div class="wrap"><p class="trust small">Nothing is sent without you. Your agent keeps your company facts; Grant Hound stores none.</p></div>
+    </div>
+    <section class="band band-brand" data-section="cta" aria-labelledby="close-title">
+      <div class="wrap split">
+        <div class="stack setup-group">
+          <h2 id="close-title">You say yes. It does the paperwork.</h2>
+          <p><a class="action" href="#email">Get on the list</a></p>
+        </div>
+        <div class="closing-art" aria-hidden="true">
+          <svg class="rider" viewBox="0 0 64 64"><use href="#hound"/></svg>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-foot" data-section="footer">
+    <div class="wrap foot">
+      <span class="small">Grant Hound · granthound.dev · a Skena product</span>
+      <nav class="cluster" aria-label="Footer"><a href="/privacy/">Privacy</a></nav>
+    </div>
+  </footer>
+</body>
+</html>
