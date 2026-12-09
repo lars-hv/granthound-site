@@ -26,13 +26,17 @@ test('homepage words match the approved copy', () => {
   assert.equal(home.match(/class="skip-link"[^>]*>([^<]+)</)?.[1], copy.get('skip link'));
 });
 
-test('Privacy opens the privacy page and both pages share the approved footer', () => {
+test('Privacy, Terms and Support are reachable and share the site footer', () => {
   const footer = home.match(/<footer[\s\S]*?<\/footer>/)?.[0];
-  assert.match(footer, /<a href="\/privacy\/">Privacy<\/a>/);
-  assert.equal(words(footer), `${copy.get('footer')} Privacy`);
-  assert.equal(privacy.match(/<footer[\s\S]*?<\/footer>/)?.[0], footer);
-  assert.match(privacy, /<title>Privacy<\/title>/);
-  assert.match(privacy, /href="mailto:privacy@domainhound\.dev"/);
+  assert.equal(words(footer), `${copy.get('footer')} Privacy Terms Support`);
+  for (const [slug, title] of [['privacy', 'Privacy'], ['terms', 'Terms'], ['support', 'Support']]) {
+    const path = `/${slug}/`;
+    const page = read(`..${path}index.html`);
+    assert.ok(footer.includes(`<a href="${path}">${title}</a>`));
+    assert.ok(page.includes(`<title>${title}</title>`));
+    assert.equal(page.match(/<footer[\s\S]*?<\/footer>/)?.[0], footer);
+    assert.match(page, /href="mailto:privacy@domainhound\.dev"/);
+  }
   assert.equal(words(privacy.match(/<main\b[\s\S]*?<\/main>/)?.[0]), copy.get('privacy page'));
 });
 
