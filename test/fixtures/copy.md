@@ -25,7 +25,7 @@ You say yes. It does the paperwork. Get on the list
 Skip to content
 
 ## Footer
-Grant Hound · granthound.dev · a Skena product
+Grant Hound · granthound.dev
 
 ## Privacy page
 Privacy Grant Hound is run by BrightBoard AS, org. no. 935 969 034, Middelthuns gate 13C, 0368 Oslo, Norway. We are responsible for the personal data described here. Public connector Grant Hound receives the applicant facts or program ID your assistant sends and uses them to return results. We keep no copy of public requests, applicant profiles or results. Cloudflare processes the source IP address to rate-limit requests. Grant Hound sends no applicant data to funders. Your assistant and any sites you open have their own privacy policies. The waitlist When you join, we store your email address and the time you joined. We use it for one thing: one email when Grant Hound opens. We store no IP address and set no cookies. How long We keep your address until we send that email, then delete it within 30 days. Ask us and we delete it sooner. Who helps us Cloudflare runs the connector and stores the waitlist. GitHub hosts this site and logs visitors' IP addresses for security. Both use EU standard contract clauses and the EU-US Data Privacy Framework for transfers to the US. Contact For privacy questions or requests, email privacy@domainhound.dev, BrightBoard AS's privacy inbox. Last updated 9 December 2026
