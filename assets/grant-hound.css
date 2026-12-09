@@ -31,6 +31,13 @@
 body { font-weight: 550; }
 h1, h2, .price-total strong { font-weight: 400; line-height: 1.02; }
 h1, .band-paper h2 { color: var(--color-brand); }
+.information-page .wrap {
+  max-width: 48rem;
+  --gutter: clamp(20px, 4.5vw, 4rem);
+}
+.information-page h1 { font-size: clamp(1.75rem, 1.8964rem + 2.4762vw, 4.125rem); }
+.information-page a, .information-page code { overflow-wrap: anywhere; }
+.information-page ul { padding-inline-start: 1em; }
 .action { border: 1px solid currentColor; font-weight: 850; }
 .setup-group { container: setup / inline-size; }
 .setup-links {
