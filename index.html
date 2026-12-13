@@ -40,22 +40,19 @@ M48 40 A2.7 2.7 0 1 0 53.4 40 A2.7 2.7 0 1 0 48 40 Z"/>
           <p class="subline">Your AI finds the grants you qualify for, drafts them and follows up.</p>
         </header>
         <div class="kit-hero">
-          <div class="form-card stack domain-box">
+          <div class="form-card stack domain-box" data-focal="installer">
             <form class="watch-field" novalidate>
-              <label for="email">Email</label>
-              <input id="email" type="email" autocomplete="email" placeholder="you@company.com" required autocapitalize="none" spellcheck="false" aria-describedby="email-hint feedback">
+              <label class="visually-hidden" for="email">Email</label>
+              <input id="email" type="email" autocomplete="email" placeholder="you@company.com" required autocapitalize="none" spellcheck="false" aria-describedby="feedback">
               <input type="text" name="website" hidden tabindex="-1" autocomplete="off">
-              <label class="choice">
-                <input id="consent" type="checkbox" required aria-describedby="feedback">
-                I agree that Grant Hound can store my email to run my account.
-              </label>
-              <p class="watch-note small"><a href="/terms/">Terms</a> · <a href="/privacy/">Privacy notice</a></p>
-              <label class="choice">
-                <input id="news" type="checkbox" autocomplete="off">
-                Send me occasional Grant Hound news. Unsubscribe any time.
-              </label>
+              <div class="watch-note">
+                <label class="choice">
+                  <input id="consent" type="checkbox" required aria-describedby="feedback">
+                  Store my email to run my account.
+                </label>
+                <a href="/privacy/">Privacy</a>
+              </div>
               <button class="action" type="submit">Get my link</button>
-              <p class="small" id="email-hint">Free. Add the link in Claude or ChatGPT.</p>
               <p class="domain-status small" id="feedback" role="status"></p>
             </form>
             <div class="watch-field" id="ready" hidden>
@@ -70,6 +67,11 @@ M48 40 A2.7 2.7 0 1 0 53.4 40 A2.7 2.7 0 1 0 48 40 Z"/>
                 <div><dt>Claude Code</dt><dd data-setup="claudeCode"></dd></div>
                 <div><dt>Codex</dt><dd data-setup="codex"></dd></div>
               </dl>
+              <div id="news-prompt">
+                <p>Want occasional Grant Hound news?</p>
+                <button class="action" type="button" id="news">Yes, send news</button>
+              </div>
+              <p class="domain-status" id="news-status" role="status"></p>
               <p class="small"><strong>Keep it private. It works like a password.</strong><br>
                 Asking again gives a new link and turns this one off.</p>
             </div>

@@ -1,15 +1,16 @@
-const signupUrl = 'https://granthound-mcp.domainhound.workers.dev/signup';
+const apiUrl = 'https://granthound-mcp.domainhound.workers.dev';
 const form = document.querySelector('form');
 const email = document.querySelector('#email');
 const website = document.querySelector('[name="website"]');
 const consent = document.querySelector('#consent');
-const news = document.querySelector('#news');
 const button = document.querySelector('button[type="submit"]');
-const hint = document.querySelector('#email-hint');
 const feedback = document.querySelector('#feedback');
 const ready = document.querySelector('#ready');
 const link = document.querySelector('#link');
 const copyButton = document.querySelector('#copy');
+const newsButton = document.querySelector('#news');
+const newsPrompt = document.querySelector('#news-prompt');
+const newsStatus = document.querySelector('#news-status');
 const rows = document.querySelectorAll('[data-setup]');
 const submitLabel = button.textContent;
 
@@ -17,7 +18,15 @@ function resetFeedback() {
   email.removeAttribute('aria-invalid');
   consent.removeAttribute('aria-invalid');
   feedback.textContent = '';
-  hint.hidden = false;
+}
+
+function post(path, body, signal) {
+  return fetch(apiUrl + path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+    signal,
+  });
 }
 
 function showInvalid(field, message) {
@@ -46,7 +55,6 @@ form.addEventListener('submit', async event => {
   event.preventDefault();
   if (button.disabled || form.hidden || website.value) return;
   resetFeedback();
-  hint.hidden = true;
   if (!email.validity.valid) {
     showInvalid(email, email.validity.valueMissing
       ? 'Enter your email address.'
@@ -58,17 +66,12 @@ form.addEventListener('submit', async event => {
     return;
   }
 
-  email.readOnly = consent.disabled = news.disabled = button.disabled = true;
+  email.readOnly = consent.disabled = button.disabled = true;
   button.textContent = 'Fetching your link…';
   const controller = new AbortController();
   const timeout = window.setTimeout(() => controller.abort(), 8000);
   try {
-    const response = await fetch(signupUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: email.value, consent: true, news: news.checked }),
-      signal: controller.signal,
-    });
+    const response = await post('/signup', { email: email.value, consent: true }, controller.signal);
     if (response.status === 429) {
       feedback.textContent = 'Too many tries. Try again in a minute.';
     } else if (response.status === 400) {
@@ -82,8 +85,27 @@ form.addEventListener('submit', async event => {
     feedback.textContent = "Couldn't reach Grant Hound. Try again.";
   } finally {
     window.clearTimeout(timeout);
-    email.readOnly = consent.disabled = news.disabled = button.disabled = false;
+    email.readOnly = consent.disabled = button.disabled = false;
     button.textContent = submitLabel;
+  }
+});
+
+newsButton.addEventListener('click', async () => {
+  if (ready.hidden || newsButton.disabled) return;
+  newsButton.disabled = true;
+  newsStatus.textContent = '';
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), 8000);
+  try {
+    const response = await post('/news', { link: link.value }, controller.signal);
+    if (response.status !== 200) throw new Error('News signup failed');
+    newsPrompt.hidden = true;
+    newsStatus.textContent = 'Done. Unsubscribe any time.';
+  } catch {
+    newsStatus.textContent = "Couldn't save that. Try again.";
+    newsButton.disabled = false;
+  } finally {
+    window.clearTimeout(timeout);
   }
 });
 

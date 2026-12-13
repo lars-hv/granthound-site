@@ -58,7 +58,7 @@ const result = {
   setup: { claude: 'First', chatgpt: 'Second', claudeCode: 'Third', codex: 'Fourth\nwith a newline' },
 };
 
-function setup(fetch, { address = 'reader@example.test', consent = true, news = false, website = '' } = {}) {
+function setup(fetch, { address = 'reader@example.test', consent = true, website = '' } = {}) {
   const form = element();
   const email = element({ value: address, validity: { valid: address.includes('@'), valueMissing: !address } });
   const agreement = element({ checked: consent });
@@ -72,9 +72,9 @@ function setup(fetch, { address = 'reader@example.test', consent = true, news = 
   const copyButton = element({ textContent: 'Copy' });
   const rows = Object.keys(result.setup).map(key => element({ dataset: { setup: key } }));
   const page = {
-    form, '#email': email, '#consent': agreement, '#news': element({ checked: news }),
+    form, '#email': email, '#consent': agreement, '#news': element(), '#news-prompt': element(),
     '[name="website"]': element({ value: website }), 'button[type="submit"]': button,
-    '#email-hint': element(), '#feedback': feedback, '#ready': ready, '#link': link,
+    '#news-status': element(), '#feedback': feedback, '#ready': ready, '#link': link,
     '#copy': copyButton, '[data-section="cta"] a': element(),
   };
   const timers = new Map();
@@ -91,15 +91,20 @@ function setup(fetch, { address = 'reader@example.test', consent = true, news = 
     },
   });
   const submit = () => form.handlers.submit({ preventDefault() {} });
-  return { submit, email, agreement, button, feedback, form, timers, ready, link, rows, copyButton, clipboard };
+  return { submit, email, agreement, button, feedback, form, timers, ready, link, rows, copyButton, clipboard,
+    news: page['#news'], prompt: page['#news-prompt'], status: page['#news-status'] };
 }
 
-test('only account consent is required and neither checkbox is preselected', () => {
+test('signup asks only for account consent and news follows setup', () => {
   const consent = home.match(/<input [^>]*id="consent"[^>]*>/)[0];
-  const news = home.match(/<input [^>]*id="news"[^>]*>/)[0];
+  const form = home.match(/<form[\s\S]*?<\/form>/)[0];
+  assert.equal(form.match(/type="checkbox"/g).length, 1);
+  assert.match(form, /<label class="visually-hidden" for="email">Email<\/label>/);
+  assert.match(form, /href="\/privacy\/">Privacy<\/a>/);
+  assert.doesNotMatch(form, /news|terms|email-hint/);
+  assert.match(home, /id="ready" hidden[\s\S]*data-setup="codex"[\s\S]*<button [^>]*id="news"/);
   assert.match(consent, /required/);
   assert.doesNotMatch(consent, /checked/);
-  assert.doesNotMatch(news, /required|checked/);
   assert.match(home, /href="#email">Get your link/);
   assert.match(home, /<input [^>]*id="link"[^>]*readonly/);
 });
@@ -124,38 +129,86 @@ test('a filled honeypot prevents registration', async () => {
   assert.equal(sent, false);
 });
 
-for (const news of [false, true]) {
-  test(`sends one signup with news=${news}, shows the setup and copies the link`, async () => {
-    let finish;
-    const requests = [];
-    const state = setup((url, init) => {
-      requests.push({ url, init });
-      return new Promise(resolve => { finish = resolve; });
-    }, { news });
-    const submission = state.submit();
-    assert.equal(state.button.textContent, copy.get('sending'));
-    assert.equal(state.email.readOnly, true);
-    await state.submit();
-    assert.equal(requests.length, 1);
-    const [{ url, init }] = requests;
-    assert.equal(url, 'https://granthound-mcp.domainhound.workers.dev/signup');
-    assert.equal(init.method, 'POST');
-    assert.equal(init.headers['Content-Type'], 'application/json');
-    assert.deepEqual(JSON.parse(init.body), { email: state.email.value, consent: true, news });
-    assert.equal(init.signal.aborted, false);
-    finish(Response.json(result));
-    await submission;
-    assert.equal(state.form.hidden, true);
-    assert.equal(state.ready.hidden, false);
-    assert.equal(state.link.value, result.link);
-    assert.deepEqual(state.link.selection, [0, 0]);
-    assert.deepEqual(state.rows.map(row => row.textContent), Object.values(result.setup));
-    assert.equal(state.timers.size, 0);
-    await state.copyButton.handlers.click();
-    assert.equal(state.clipboard.value, result.link);
-    assert.equal(state.copyButton.textContent, 'Copied');
+test('sends one signup without news, shows the setup and copies the link', async () => {
+  let finish;
+  const requests = [];
+  const state = setup((url, init) => {
+    requests.push({ url, init });
+    return new Promise(resolve => { finish = resolve; });
   });
-}
+  const submission = state.submit();
+  assert.equal(state.button.textContent, copy.get('sending'));
+  assert.equal(state.email.readOnly, true);
+  await state.submit();
+  assert.equal(requests.length, 1);
+  const [{ url, init }] = requests;
+  assert.equal(url, 'https://granthound-mcp.domainhound.workers.dev/signup');
+  assert.equal(init.method, 'POST');
+  assert.equal(init.headers['Content-Type'], 'application/json');
+  assert.deepEqual(JSON.parse(init.body), { email: state.email.value, consent: true });
+  assert.equal(init.signal.aborted, false);
+  finish(Response.json(result));
+  await submission;
+  assert.equal(requests.length, 1);
+  assert.equal(state.form.hidden, true);
+  assert.equal(state.ready.hidden, false);
+  assert.equal(state.link.value, result.link);
+  assert.deepEqual(state.link.selection, [0, 0]);
+  assert.deepEqual(state.rows.map(row => row.textContent), Object.values(result.setup));
+  assert.equal(state.timers.size, 0);
+  await state.copyButton.handlers.click();
+  assert.equal(state.clipboard.value, result.link);
+  assert.equal(state.copyButton.textContent, 'Copied');
+});
+
+test('only an explicit news request sends the personal link and repeated clicks do not resubmit', async () => {
+  const requests = [];
+  let finish;
+  const state = setup((url, init) => {
+    if (url.endsWith('/signup')) return Response.json(result);
+    requests.push({ url, init });
+    return new Promise(resolve => { finish = resolve; });
+  });
+  await state.submit();
+  assert.equal(requests.length, 0);
+  const pending = state.news.handlers.click();
+  assert.equal(state.news.disabled, true);
+  await state.news.handlers.click();
+  assert.equal(requests.length, 1);
+  const [{ url, init }] = requests;
+  assert.equal(url, 'https://granthound-mcp.domainhound.workers.dev/news');
+  assert.equal(init.method, 'POST');
+  assert.equal(init.headers['Content-Type'], 'application/json');
+  assert.deepEqual(JSON.parse(init.body), { link: result.link });
+  finish(new Response(null, { status: 200 }));
+  await pending;
+  assert.equal(state.prompt.hidden, true);
+  assert.equal(state.status.textContent, copy.get('news saved'));
+  assert.equal(state.timers.size, 0);
+});
+
+test('failed news requests keep the link and allow retry without another signup', async () => {
+  let attempts = 0;
+  const state = setup(async () => {
+    attempts++;
+    if (attempts === 1) return Response.json(result);
+    if (attempts === 2) return new Response(null, { status: 503 });
+    if (attempts === 3) throw new TypeError('Network unavailable');
+    return new Response(null, { status: 200 });
+  });
+  await state.submit();
+  for (let i = 0; i < 2; i++) {
+    await state.news.handlers.click();
+    assert.equal(state.status.textContent, copy.get('news failed'));
+    assert.equal(state.prompt.hidden, false);
+    assert.equal(state.news.disabled, false);
+    assert.equal(state.link.value, result.link);
+    assert.equal(state.ready.hidden, false);
+  }
+  await state.news.handlers.click();
+  assert.equal(state.status.textContent, copy.get('news saved'));
+  assert.equal(attempts, 4);
+});
 
 test('when clipboard access is blocked, selects the link for manual copying', async () => {
   const state = setup(async () => Response.json(result));
