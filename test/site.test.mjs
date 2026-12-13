@@ -187,6 +187,19 @@ test('only an explicit news request sends the personal link and repeated clicks 
   assert.equal(state.timers.size, 0);
 });
 
+for (const status of [202, 204]) {
+  test(`deadline email requests succeed on HTTP ${status} without a body`, async () => {
+    const state = setup(async url => url.endsWith('/signup')
+      ? Response.json(result)
+      : new Response(null, { status }));
+    await state.submit();
+    await state.news.handlers.click();
+    assert.equal(state.prompt.hidden, true);
+    assert.equal(state.status.textContent, copy.get('news saved'));
+    assert.equal(state.timers.size, 0);
+  });
+}
+
 test('failed news requests keep the link and allow retry without another signup', async () => {
   let attempts = 0;
   const state = setup(async () => {

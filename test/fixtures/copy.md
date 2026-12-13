@@ -1,7 +1,7 @@
 # Approved Grant Hound page copy
 
 ## Hero
-Grant Hound The grant deadline passed. Again. MONEY WITHOUT GIVING UP SHARES. Your AI finds the grants you qualify for, drafts them and follows up. Email Store my email to run my account. Privacy Get my link Your link is ready. Copy Claude ChatGPT Claude Code Codex Want an email before big grant deadlines? Yes, email me Keep it private. It works like a password. Asking again gives a new link and turns this one off.
+Grant Hound The grant deadline passed. Again. MONEY WITHOUT GIVING UP SHARES. Your AI finds the grants you qualify for, drafts them and follows up. Email Store my email to run my account. Privacy Get my link Your link is ready. Copy Claude ChatGPT Claude Code Codex Want an email before big grant deadlines? Yes, email me Keep it private. It works like a password. Confirm a new link by email to turn the old one off.
 
 ## Placeholder
 you@company.com

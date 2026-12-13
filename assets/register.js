@@ -98,7 +98,7 @@ newsButton.addEventListener('click', async () => {
   const timeout = window.setTimeout(() => controller.abort(), 8000);
   try {
     const response = await post('/news', { link: link.value }, controller.signal);
-    if (response.status !== 200) throw new Error('News signup failed');
+    if (!response.ok) throw new Error('News signup failed');
     newsPrompt.hidden = true;
     newsStatus.textContent = "Saved. We'll email you to confirm first.";
   } catch {
