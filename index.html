@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="assets/focal.css">
   <link rel="stylesheet" href="assets/domain-box.css">
   <link rel="stylesheet" href="assets/grant-hound.css">
-  <script defer src="assets/waitlist.js"></script>
+  <script defer src="assets/register.js"></script>
 </head>
 <body class="kit-layout">
   <svg class="symbols" aria-hidden="true"><defs>
@@ -40,17 +40,41 @@ M48 40 A2.7 2.7 0 1 0 53.4 40 A2.7 2.7 0 1 0 48 40 Z"/>
           <p class="subline">Your AI finds the grants you qualify for, drafts them and follows up.</p>
         </header>
         <div class="kit-hero">
-          <div class="form-card stack domain-box">
+          <div class="form-card stack domain-box" data-focal="installer">
             <form class="watch-field" novalidate>
-              <label for="email">Email</label>
-              <div class="watch-controls">
-                <input id="email" type="email" autocomplete="email" placeholder="you@company.com" required autocapitalize="none" spellcheck="false" aria-describedby="email-hint waitlist-result">
-                <button class="action" type="submit">Join the waitlist</button>
-              </div>
+              <label class="visually-hidden" for="email">Email</label>
+              <input id="email" type="email" autocomplete="email" placeholder="you@company.com" required autocapitalize="none" spellcheck="false" aria-describedby="feedback">
               <input type="text" name="website" hidden tabindex="-1" autocomplete="off">
-              <p class="small" id="email-hint">One email when it opens.</p>
+              <div class="watch-note">
+                <label class="choice">
+                  <input id="consent" type="checkbox" required aria-describedby="feedback">
+                  Store my email to run my account.
+                </label>
+                <a href="/privacy/">Privacy</a>
+              </div>
+              <button class="action" type="submit">Get my link</button>
+              <p class="domain-status small" id="feedback" role="status"></p>
             </form>
-            <p class="domain-status small" id="waitlist-result" role="status" tabindex="-1"></p>
+            <div class="watch-field" id="ready" hidden>
+              <label for="link">Your link is ready.</label>
+              <div class="watch-controls">
+                <input id="link" type="text" readonly autocomplete="off" spellcheck="false">
+                <button class="action" type="button" id="copy" aria-live="polite">Copy</button>
+              </div>
+              <dl class="instructions">
+                <div><dt>Claude</dt><dd data-setup="claude"></dd></div>
+                <div><dt>ChatGPT</dt><dd data-setup="chatgpt"></dd></div>
+                <div><dt>Claude Code</dt><dd data-setup="claudeCode"></dd></div>
+                <div><dt>Codex</dt><dd data-setup="codex"></dd></div>
+              </dl>
+              <div id="news-prompt">
+                <p>Want an email before big grant deadlines?</p>
+                <button class="action" type="button" id="news">Yes, email me</button>
+              </div>
+              <p class="domain-status" id="news-status" role="status"></p>
+              <p class="small"><strong>Keep it private. It works like a password.</strong><br>
+                Asking again gives a new link and turns this one off.</p>
+            </div>
           </div>
           <div class="rider" aria-hidden="true"><svg viewBox="0 0 64 64"><use href="#hound"/></svg></div>
         </div>
@@ -125,13 +149,13 @@ M48 40 A2.7 2.7 0 1 0 53.4 40 A2.7 2.7 0 1 0 48 40 Z"/>
       </div>
     </section>
     <div class="band-paper" data-section="trust">
-      <div class="wrap"><p class="trust small">Nothing is sent without you. Grant Hound doesn’t save your company facts when you use public search.</p></div>
+      <div class="wrap"><p class="trust small">We keep your email, never your questions. Nothing is sent without you.</p></div>
     </div>
     <section class="band band-brand" data-section="cta" aria-labelledby="close-title">
       <div class="wrap split">
         <div class="stack setup-group">
           <h2 id="close-title">You say yes. It does the paperwork.</h2>
-          <p><a class="action" href="#email">Get on the list</a></p>
+          <p><a class="action" href="#email">Get your link</a></p>
         </div>
         <div class="closing-art" aria-hidden="true">
           <svg class="rider" viewBox="0 0 64 64"><use href="#hound"/></svg>

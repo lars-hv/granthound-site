@@ -276,7 +276,7 @@ h1, h2, h3, .kicker, .step-list.numbered li::before {
   flex-direction: column;
   background: var(--color-ground);
   color: var(--color-ink);
-  font: 500 15px/1.4 var(--font-body);
+  font: 500 16px/1.4 var(--font-body);
   overflow-wrap: normal;
   word-break: normal;
   -webkit-text-size-adjust: none;
@@ -318,7 +318,7 @@ h1, h2, h3, .kicker, .step-list.numbered li::before {
   border: 1px solid var(--rule);
   border-radius: 20px;
   color: var(--color-brand);
-  font: 650 12px/1.5 var(--font-body);
+  font: 650 13px/1.5 var(--font-body);
 }
 /* The Hunt lockup places its paper hound in the left square. */
 .hound-emblem { width: 20px; height: 20px; overflow: hidden; }
@@ -370,7 +370,7 @@ h1, h2, h3, .kicker, .step-list.numbered li::before {
   border: 1px solid var(--rule);
   border-radius: 24px;
   color: var(--color-brand);
-  font-size: 14px;
+  font-size: 13px;
 }
 .composer svg { width: 16px; height: 16px; stroke: currentColor; stroke-width: 1.5; }
 .checks h3 { font-weight: 400; text-wrap: balance; }
@@ -396,7 +396,7 @@ h1, h2, h3, .kicker, .step-list.numbered li::before {
 .trust {
   max-width: none;
   padding-block: var(--space-5);
-  font-size: .9375rem;
+  font-size: 1rem;
   text-align: center;
 }
 .closing-art { isolation: isolate; }
@@ -424,7 +424,7 @@ h1, h2, h3, .kicker, .step-list.numbered li::before {
 }
 [data-section="hero"] :is(h1, .kicker, .subline) { color: inherit; }
 [data-section="hero"] .brand {
-  font: 400 clamp(1.35rem, 2vw, 1.8rem)/1.05 var(--font-display);
+  font: 400 var(--type-h3)/1.05 var(--font-display);
   letter-spacing: -.035em;
 }
 [data-section="hero"] .brand img { width: 1.45em; height: 1.45em; }
@@ -465,7 +465,7 @@ h1, h2, h3, .kicker, .step-list.numbered li::before {
 #proof figure .phone { font-size: 16px; max-width: min(78vw, 16.25em); }
 .chat-canvas .thread { gap: 18px; }
 .chat-canvas .reply strong { font: 400 21px/1.2 var(--font-display); color: var(--color-brand); }
-.chat-canvas .receipt { font: 500 17px/1.4 var(--font-display); }
+.chat-canvas .receipt { font: 500 16px/1.4 var(--font-display); }
 @media (min-width: 47.5rem) {
   .ask-layout figure { display: grid; grid-row: span 2; grid-template-rows: subgrid; }
   .ask-layout .checks { grid-column: 2; grid-row: 1; }
@@ -503,3 +503,55 @@ h1, h2, h3, .kicker, .step-list.numbered li::before {
 @container setup (width < 10em) {
   #close-title { zoom: .72; }
 }
+
+/* Account consent and personal link setup. */
+.watch-field .choice {
+  display: flex;
+  flex: 1 1 11em;
+  align-items: center;
+  gap: .625rem;
+  min-height: 44px;
+  margin: 0;
+  text-align: start;
+  font: 600 1rem/1.4 var(--font-body);
+  text-wrap: pretty;
+  cursor: pointer;
+}
+.watch-field .choice input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  cursor: pointer;
+  accent-color: var(--color-accent);
+}
+.watch-field .watch-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 .625rem;
+  margin-top: 0;
+  font-size: 1rem;
+}
+.watch-field .watch-note a { flex: none; }
+#email, #link { scroll-margin-top: 4rem; }
+#email { margin-bottom: var(--space-2); font-size: 1rem; }
+.watch-field button[type="submit"] { width: 100%; margin-top: var(--space-3); }
+#feedback { text-align: center; max-width: none; font-weight: 800; }
+#ready { margin: 0; }
+.instructions {
+  margin-top: var(--space-3);
+  font-size: 1rem;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.instructions > div { padding-block: var(--space-2); border-bottom: 1px solid #afc4ff; }
+.instructions dt { font-weight: 850; }
+.instructions dd { white-space: pre-wrap; }
+.instructions [data-setup="claudeCode"], .instructions [data-setup="codex"] {
+  font: 500 1rem/1.5 var(--font-mono);
+}
+#news-prompt, #news-status { margin-top: var(--space-3); font-size: 1rem; }
+#news { margin-top: var(--space-2); background: transparent; color: inherit; font-size: inherit; }
