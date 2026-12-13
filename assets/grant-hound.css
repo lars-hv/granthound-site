@@ -320,7 +320,6 @@ h1, h2, h3, .kicker, .step-list.numbered li::before {
   color: var(--color-brand);
   font: 650 13px/1.5 var(--font-body);
 }
-/* The Hunt lockup places its paper hound in the left square. */
 .hound-emblem { width: 20px; height: 20px; overflow: hidden; }
 .hound-emblem img { width: auto; max-width: none; height: 20px; }
 .hunt-progress {
@@ -428,6 +427,8 @@ h1, h2, h3, .kicker, .step-list.numbered li::before {
   letter-spacing: -.035em;
 }
 [data-section="hero"] .brand img { width: 1.45em; height: 1.45em; }
+[data-section="hero"] .brand img,
+[data-section="hero"] .rider, .closing-art .rider { filter: brightness(0) invert(1); }
 #hero-title { max-width: 20ch; }
 [data-section="hero"] .kit-hero, [data-section="hero"] .form-card { background: transparent; color: inherit; }
 [data-section="hero"] .form-card { border-color: #afc4ff; }
@@ -446,7 +447,6 @@ h1, h2, h3, .kicker, .step-list.numbered li::before {
   width: 100%;
   height: clamp(7rem, 14vw, 13rem);
   object-fit: contain;
-  filter: none;
   mix-blend-mode: normal;
 }
 .closing-art { display: grid; place-items: center; }
@@ -478,8 +478,6 @@ h1, h2, h3, .kicker, .step-list.numbered li::before {
 @container checks (width < 13em) {
   .price-card.checks .price-lines > div { grid-template-columns: 1fr; }
 }
-[data-section="hero"] .rider svg { width: 100%; height: 100%; }
-.rider { --sk-app-ink: #afc4ff; }
 @media (min-width: 47.5rem) {
   [data-section="hero"] .rider { height: clamp(13rem, 24vw, 22rem); }
 }
