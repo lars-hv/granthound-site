@@ -1,7 +1,7 @@
 # Approved Grant Hound page copy
 
 ## Hero
-Grant Hound The grant deadline passed. Again. MONEY WITHOUT GIVING UP SHARES. Your AI finds the grants you qualify for, drafts them and follows up. Email Store my email to run my account. Privacy Get my link Your link is ready. Copy Claude ChatGPT Claude Code Codex Want occasional Grant Hound news? Yes, send news Keep it private. It works like a password. Asking again gives a new link and turns this one off.
+Grant Hound The grant deadline passed. Again. MONEY WITHOUT GIVING UP SHARES. Your AI finds the grants you qualify for, drafts them and follows up. Email Store my email to run my account. Privacy Get my link Your link is ready. Copy Claude ChatGPT Claude Code Codex Want an email before big grant deadlines? Yes, email me Keep it private. It works like a password. Asking again gives a new link and turns this one off.
 
 ## Placeholder
 you@company.com
@@ -28,7 +28,7 @@ Skip to content
 Grant Hound · granthound.dev
 
 ## Privacy page
-Privacy Grant Hound is run by BrightBoard AS, org. no. 935 969 034, Middelthuns gate 13C, 0368 Oslo, Norway. We are responsible for the personal data described here. Public connector Grant Hound receives the applicant facts or program ID your assistant sends and uses them to return results. We keep no copy of public requests, applicant profiles or results. Cloudflare processes the source IP address to rate-limit requests. Grant Hound sends no applicant data to funders. Your assistant and any sites you open have their own privacy policies. Your account When you get a link, we store your email address, when you agreed, a scrambled copy of your link and when you first used it. We keep none of your questions, company facts or results. We use your email to run your account, and send news only if you asked for it. Every news email has an unsubscribe link. How long We keep your account until you ask us to delete it. Email privacy@domainhound.dev and we delete it within 30 days. Who helps us Cloudflare runs the connector and stores accounts. GitHub hosts this site and logs visitors' IP addresses for security. Both use EU standard contract clauses and the EU-US Data Privacy Framework for transfers to the US. Contact For privacy questions or requests, email privacy@domainhound.dev, BrightBoard AS's privacy inbox. Last updated 13 December 2026
+Privacy Grant Hound is run by BrightBoard AS, org. no. 935 969 034, Middelthuns gate 13C, 0368 Oslo, Norway. We are responsible for the personal data described here. Public connector Grant Hound receives the applicant facts or program ID your assistant sends and uses them to return results. We keep no copy of public requests, applicant profiles or results. Cloudflare processes the source IP address to rate-limit requests. Grant Hound sends no applicant data to funders. Your assistant and any sites you open have their own privacy policies. Your account When you get a link, we store your email address, when you agreed, a scrambled copy of your link and when you first used it. We keep none of your questions, company facts or results. We use your email to run your account, and email you before big grant deadlines only if you asked for it. Every news email has an unsubscribe link. How long We keep your account until you ask us to delete it. Email privacy@domainhound.dev and we delete it within 30 days. Who helps us Cloudflare runs the connector and stores accounts. GitHub hosts this site and logs visitors' IP addresses for security. Both use EU standard contract clauses and the EU-US Data Privacy Framework for transfers to the US. Contact For privacy questions or requests, email privacy@domainhound.dev, BrightBoard AS's privacy inbox. Last updated 13 December 2026
 
 ## Empty submit
 Enter your email address.
@@ -52,7 +52,7 @@ Enter an email address and tick the box.
 Couldn't reach Grant Hound. Try again.
 
 ## News saved
-Done. Unsubscribe any time.
+Done. Unsubscribe anytime.
 
 ## News failed
 Couldn't save that. Try again.

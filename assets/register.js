@@ -100,7 +100,7 @@ newsButton.addEventListener('click', async () => {
     const response = await post('/news', { link: link.value }, controller.signal);
     if (response.status !== 200) throw new Error('News signup failed');
     newsPrompt.hidden = true;
-    newsStatus.textContent = 'Done. Unsubscribe any time.';
+    newsStatus.textContent = 'Done. Unsubscribe anytime.';
   } catch {
     newsStatus.textContent = "Couldn't save that. Try again.";
     newsButton.disabled = false;
