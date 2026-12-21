@@ -502,8 +502,19 @@ h1, h2, h3, .kicker, .step-list.numbered li::before {
 }
 .instructions > div { padding-block: var(--space-3); border-bottom: 1px solid #afc4ff; }
 .instructions dt { font-weight: 850; }
+.instructions dd { container-type: inline-size; }
 .instructions code {
   font: 500 1rem/1.5 var(--font-mono);
+  overflow-wrap: normal;
   -webkit-user-select: all;
   user-select: all;
+}
+.instructions code .address {
+  /* Fit the monospaced address to its row only when it would overflow. */
+  display: inline-block;
+  white-space: nowrap;
+  zoom: min(1, calc(100cqi / var(--address-width)));
+}
+@supports not (zoom: calc(1px / 1px)) {
+  .instructions code .address { font-size: min(1em, 5.3cqi); }
 }

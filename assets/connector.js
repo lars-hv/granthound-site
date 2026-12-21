@@ -6,11 +6,12 @@ const addToClaude = 'https://claude.ai/customize/connectors?modal=add-custom-con
 
 for (const action of document.querySelectorAll('[data-claude]')) action.href = addToClaude;
 
-// Keep the host and path readable at large text sizes without changing copied commands.
-const { protocol, host, origin } = new URL(address);
 for (const command of document.querySelectorAll('.instructions code')) {
-  command.append(' ', protocol + '//', document.createElement('wbr'),
-    host, document.createElement('wbr'), address.slice(origin.length));
+  const url = document.createElement('span');
+  url.className = 'address';
+  url.textContent = address;
+  command.style.setProperty('--address-width', `${address.length}ch`);
+  command.append(' ', url);
 }
 
 let copyTimer;

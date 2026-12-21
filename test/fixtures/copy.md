@@ -1,7 +1,7 @@
 # Approved Grant Hound page copy
 
 ## Hero
-Grant Hound The grant deadline passed. Again. MONEY WITHOUT GIVING UP SHARES. Your AI finds the grants, credits and tax relief you qualify for and prepares the application. You submit. Add to Claude Connector address Copy Claude Press Add to Claude, or add a custom connector in Claude with this address. ChatGPT In ChatGPT on the web, open Plugins and add a custom MCP server with this address. Your workspace must allow custom servers. Claude Code claude mcp add --transport http granthound https://mcp.granthound.dev/mcp Codex codex mcp add granthound --url https://mcp.granthound.dev/mcp
+Grant Hound The grant deadline passed. Again. MONEY WITHOUT GIVING UP SHARES. Your AI finds the grants, credits and tax relief you qualify for and prepares the application. You submit. Add to Claude Connector address Copy ChatGPT In ChatGPT on the web, open Plugins and add a custom MCP server with this address. Your workspace must allow custom servers. Claude Code claude mcp add --transport http granthound https://mcp.granthound.dev/mcp Codex codex mcp add granthound --url https://mcp.granthound.dev/mcp
 
 ## Connector address
 https://mcp.granthound.dev/mcp

@@ -55,9 +55,13 @@ function setup() {
   };
   const button = { addEventListener(type, handler) { this[type] = handler; } };
   const links = [...home.matchAll(/<a [^>]*data-claude[^>]*>Add to Claude<\/a>/g)].map(() => ({}));
-  const commands = [...home.matchAll(/<code>(.*?)<\/code>/g)].map(([, textContent]) => ({
-    textContent,
-    append(...parts) { this.textContent += parts.join(''); },
+  const commands = [...home.matchAll(/<code>(.*?)<\/code>/g)].map(([, markup]) => ({
+    textContent: words(markup),
+    style: { setProperty(name, value) { this[name] = value; } },
+    append(...parts) {
+      this.parts = parts;
+      this.textContent += parts.map(part => part.textContent ?? part).join('');
+    },
   }));
   const clipboard = { async writeText(value) { this.value = value; } };
   const window = {
@@ -66,14 +70,29 @@ function setup() {
   };
   runInNewContext(read('../assets/connector.js'), {
     document: {
-      createElement: tag => { assert.equal(tag, 'wbr'); return ''; },
+      createElement: tag => ({ tag, textContent: '' }),
       querySelector: selector => ({ '#link': link, '#copy': button })[selector],
       querySelectorAll: selector => ({ '[data-claude]': links, '.instructions code': commands })[selector],
     },
-    navigator: { clipboard }, window, URL,
+    navigator: { clipboard }, window,
   });
   return { link, button, links, commands, clipboard, window };
 }
+
+test('only the three other clients have setup rows and each command keeps the address together', () => {
+  const instructions = home.match(/<dl class="instructions">([\s\S]*?)<\/dl>/)[1];
+  const clients = [...instructions.matchAll(/<dt>(.*?)<\/dt>/g)].map(match => match[1]);
+  assert.deepEqual(clients, ['ChatGPT', 'Claude Code', 'Codex']);
+  for (const flag of ['--transport', '--url']) {
+    assert.ok(instructions.includes(`<span class="keep-word">${flag}</span>`));
+  }
+  const { commands, link } = setup();
+  assert.equal(commands.length, 2);
+  for (const command of commands) {
+    assert.deepEqual(command.parts, [' ', { tag: 'span', className: 'address', textContent: link.value }]);
+    assert.equal(command.style['--address-width'], `${link.value.length}ch`);
+  }
+});
 
 test('setup is public on arrival and both actions open the approved connector', () => {
   assert.doesNotMatch(home, /<form|type="(?:email|checkbox)"|signup|register\.js|#email|follows up/i);
@@ -82,12 +101,11 @@ test('setup is public on arrival and both actions open the approved connector', 
   assert.match(home, /<button [^>]*id="copy"[^>]*>Copy<\/button>/);
   assert.equal(home.match(/<button\b/g).length, 1);
   assert.equal(home.match(/<li>/g).length, 3);
-  const { link, links, commands } = setup();
+  const { link, links } = setup();
   const script = read('../assets/connector.js');
   assert.doesNotMatch(script, /fetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket/);
   assert.equal(link.value, copy.get('connector address'));
   assert.deepEqual(links.map(a => a.href), Array(2).fill(copy.get('add to claude')));
-  assert.equal(commands.length, 2);
   const support = read('../support/index.html');
   assert.ok(support.includes(`<code>${link.value}</code>`));
   assert.doesNotMatch(support, /workers\.dev/);
