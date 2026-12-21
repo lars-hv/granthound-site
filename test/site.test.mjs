@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { createServer } from 'node:http';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
 import { runInNewContext } from 'node:vm';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
@@ -18,11 +22,27 @@ function words(html) {
     .replace(/\s+/g, ' ').trim();
 }
 
+test('the hero and closing each have both setup links without JavaScript', () => {
+  const claude = copy.get('add to claude');
+  assert.equal(new URL(claude).searchParams.get('connectorUrl'), copy.get('connector address'));
+  for (const section of ['hero', 'cta']) {
+    const markup = home.split(`data-section="${section}"`)[1].split('</section>')[0];
+    const links = [...markup.matchAll(/<a class="action" href="([^"]+)">([^<]+)<\/a>/g)];
+    assert.deepEqual(links.map(([, href, label]) => [label, href.replaceAll('&amp;', '&')]), [
+      ['Add to Claude', claude],
+      ['Add to Codex', copy.get('add to codex')],
+    ]);
+    assert.match(markup, /Add to Codex<\/a>\s*<p role="status"><\/p>/);
+    assert.doesNotMatch(markup, /<dl\b/);
+  }
+  const ids = [...home.matchAll(/\sid="([^"]+)"/g)].map(match => match[1]);
+  assert.equal(new Set(ids).size, ids.length);
+});
+
 test('homepage words match the approved copy', () => {
   const sections = [...home.matchAll(/<(?:section|div) [^>]*data-section="(\w+)"[^>]*>([\s\S]*?)(?=<(?:section|div|footer) [^>]*data-section=|<\/main>)/g)];
   assert.deepEqual(sections.map(([, section]) => section), ['hero', 'steps', 'coverage', 'proof', 'trust', 'cta']);
   for (const [, section, markup] of sections) assert.equal(words(markup), copy.get(section), section);
-  assert.equal(home.match(/placeholder="([^"]+)"/)?.[1], copy.get('placeholder'));
   assert.equal(home.match(/class="skip-link"[^>]*>([^<]+)</)?.[1], copy.get('skip link'));
 });
 
@@ -40,226 +60,106 @@ test('Privacy, Terms and Support are reachable and share the site footer', () =>
   assert.equal(words(privacy.match(/<main\b[\s\S]*?<\/main>/)?.[0]), copy.get('privacy page'));
 });
 
-function element(properties = {}) {
-  const handlers = {};
-  const attributes = new Map();
-  return {
-    handlers, attributes, textContent: '', hidden: false,
-    addEventListener(name, handler) { handlers[name] = handler; },
-    setAttribute(name, value) { attributes.set(name, value); },
-    removeAttribute(name) { attributes.delete(name); },
-    focus() { this.focused = true; },
-    ...properties,
-  };
-}
+test('the homepage has no setup rows, address field or sign-up', () => {
+  assert.doesNotMatch(home, /Connector address|watch-field|instructions|<input|<button|<code|<form|signup|register\.js|#email|follows up/i);
+  assert.match(home, /<script defer src="assets\/connector\.js"><\/script>/);
+  assert.equal(home.match(/<li>/g).length, 3);
+  assert.doesNotMatch(read('../assets/connector.js'), /fetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket/);
+});
 
-const result = {
-  link: 'https://example.test/mcp/example',
-  setup: { claude: 'First', chatgpt: 'Second', claudeCode: 'Third', codex: 'Fourth\nwith a newline' },
-};
+test('Support includes the three setup lines, Codex target and account note', () => {
+  const support = read('../support/index.html');
+  const setup = support.split('Connect Grant Hound</h2>')[1].split('</section>')[0];
+  const lines = [...setup.matchAll(/<p\b[^>]*>(.*?)<\/p>/g)];
+  assert.deepEqual(lines.map(([, line]) => words(line)),
+    ['claude', 'codex', 'chatgpt', 'closing'].map(key => copy.get(`support ${key}`)));
+  assert.match(lines[1][0], /^<p id="codex">/);
+  assert.equal(copy.get('connector address'), 'https://granthound-mcp.domainhound.workers.dev/mcp');
+  assert.deepEqual([...lines[1][1].matchAll(/<code>(.*?)<\/code>/g)].map(match => match[1]),
+    [copy.get('codex command'), copy.get('connector address')]);
+});
 
-function setup(fetch, { address = 'reader@example.test', consent = true, website = '' } = {}) {
-  const form = element();
-  const email = element({ value: address, validity: { valid: address.includes('@'), valueMissing: !address } });
-  const agreement = element({ checked: consent });
-  const button = element({ textContent: 'Get my link' });
-  const feedback = element();
-  const ready = element({ hidden: true });
-  const link = element({
-    setSelectionRange(start, end) { this.selection = [start, end]; },
-    select() { this.selection = [0, this.value.length]; },
-  });
-  const copyButton = element({ textContent: 'Copy' });
-  const rows = Object.keys(result.setup).map(key => element({ dataset: { setup: key } }));
-  const page = {
-    form, '#email': email, '#consent': agreement, '#news': element(), '#news-prompt': element(),
-    '[name="website"]': element({ value: website }), 'button[type="submit"]': button,
-    '#news-status': element(), '#feedback': feedback, '#ready': ready, '#link': link,
-    '#copy': copyButton, '[data-section="cta"] a': element(),
-  };
-  const timers = new Map();
-  const clipboard = { async writeText(value) { this.value = value; } };
-  runInNewContext(read('../assets/register.js'), {
+function setupCopy(clipboard) {
+  const links = [0, 1].map(() => ({
+    href: copy.get('add to codex'),
+    nextElementSibling: { textContent: '' },
+    addEventListener(type, handler) { this[type] = handler; },
+  }));
+  const location = { href: '/' };
+  runInNewContext(read('../assets/connector.js'), {
     document: {
-      querySelector: selector => page[selector],
-      querySelectorAll: selector => selector === '[data-setup]' ? rows : [],
+      querySelectorAll(selector) {
+        assert.equal(selector, `a[href="${copy.get('add to codex')}"]`);
+        return links;
+      },
     },
-    fetch, AbortController, navigator: { clipboard },
-    window: {
-      setTimeout(callback, ms) { timers.set(ms, callback); return ms; },
-      clearTimeout(id) { timers.delete(id); },
-    },
+    navigator: { clipboard }, window: { location },
   });
-  const submit = () => form.handlers.submit({ preventDefault() {} });
-  return { submit, email, agreement, button, feedback, form, timers, ready, link, rows, copyButton, clipboard,
-    news: page['#news'], prompt: page['#news-prompt'], status: page['#news-status'] };
+  return { links, location };
 }
 
-test('signup asks only for account consent and news follows setup', () => {
-  const consent = home.match(/<input [^>]*id="consent"[^>]*>/)[0];
-  const form = home.match(/<form[\s\S]*?<\/form>/)[0];
-  assert.equal(form.match(/type="checkbox"/g).length, 1);
-  assert.match(form, /<label class="visually-hidden" for="email">Email<\/label>/);
-  assert.match(form, /href="\/privacy\/">Privacy<\/a>/);
-  assert.doesNotMatch(form, /news|terms|email-hint/);
-  assert.match(home, /id="ready" hidden[\s\S]*data-setup="codex"[\s\S]*<button [^>]*id="news"/);
-  assert.match(consent, /required/);
-  assert.doesNotMatch(consent, /checked/);
-  assert.match(home, /href="#email">Get your link/);
-  assert.match(home, /<input [^>]*id="link"[^>]*readonly/);
-});
-
-for (const [label, address] of [['empty submit', ''], ['invalid', 'bad-email'], ['consent missing', 'reader@example.test']]) {
-  test(`shows the approved ${label} message before sending`, async () => {
-    let sent = false;
-    const state = setup(() => { sent = true; }, { address, consent: false });
-    await state.submit();
-    assert.equal(sent, false);
-    assert.equal(state.feedback.textContent, copy.get(label));
-    const field = label === 'consent missing' ? state.agreement : state.email;
-    assert.equal(field.attributes.get('aria-invalid'), 'true');
-    assert.equal(field.focused, true);
-  });
-}
-
-test('a filled honeypot prevents registration', async () => {
-  let sent = false;
-  const state = setup(() => { sent = true; }, { website: 'filled' });
-  await state.submit();
-  assert.equal(sent, false);
-});
-
-test('sends one signup without news, shows the setup and copies the link', async () => {
-  let finish;
-  const requests = [];
-  const state = setup((url, init) => {
-    requests.push({ url, init });
-    return new Promise(resolve => { finish = resolve; });
-  });
-  const submission = state.submit();
-  assert.equal(state.button.textContent, copy.get('sending'));
-  assert.equal(state.email.readOnly, true);
-  await state.submit();
-  assert.equal(requests.length, 1);
-  const [{ url, init }] = requests;
-  assert.equal(url, 'https://granthound-mcp.domainhound.workers.dev/signup');
-  assert.equal(init.method, 'POST');
-  assert.equal(init.headers['Content-Type'], 'application/json');
-  assert.deepEqual(JSON.parse(init.body), { email: state.email.value, consent: true });
-  assert.equal(init.signal.aborted, false);
-  finish(Response.json(result));
-  await submission;
-  assert.equal(requests.length, 1);
-  assert.equal(state.form.hidden, true);
-  assert.equal(state.ready.hidden, false);
-  assert.equal(state.link.value, result.link);
-  assert.deepEqual(state.link.selection, [0, 0]);
-  assert.deepEqual(state.rows.map(row => row.textContent), Object.values(result.setup));
-  assert.equal(state.timers.size, 0);
-  await state.copyButton.handlers.click();
-  assert.equal(state.clipboard.value, result.link);
-  assert.equal(state.copyButton.textContent, 'Copied');
-});
-
-test('only an explicit news request sends the personal link and repeated clicks do not resubmit', async () => {
-  const requests = [];
-  let finish;
-  const state = setup((url, init) => {
-    if (url.endsWith('/signup')) return Response.json(result);
-    requests.push({ url, init });
-    return new Promise(resolve => { finish = resolve; });
-  });
-  await state.submit();
-  assert.equal(requests.length, 0);
-  const pending = state.news.handlers.click();
-  assert.equal(state.news.disabled, true);
-  await state.news.handlers.click();
-  assert.equal(requests.length, 1);
-  const [{ url, init }] = requests;
-  assert.equal(url, 'https://granthound-mcp.domainhound.workers.dev/news');
-  assert.equal(init.method, 'POST');
-  assert.equal(init.headers['Content-Type'], 'application/json');
-  assert.deepEqual(JSON.parse(init.body), { link: result.link });
-  finish(new Response(null, { status: 200 }));
-  await pending;
-  assert.equal(state.prompt.hidden, true);
-  assert.equal(state.status.textContent, copy.get('news saved'));
-  assert.equal(state.timers.size, 0);
-});
-
-test('failed news requests keep the link and allow retry without another signup', async () => {
-  let attempts = 0;
-  const state = setup(async () => {
-    attempts++;
-    if (attempts === 1) return Response.json(result);
-    if (attempts === 2) return new Response(null, { status: 503 });
-    if (attempts === 3) throw new TypeError('Network unavailable');
-    return new Response(null, { status: 200 });
-  });
-  await state.submit();
-  for (let i = 0; i < 2; i++) {
-    await state.news.handlers.click();
-    assert.equal(state.status.textContent, copy.get('news failed'));
-    assert.equal(state.prompt.hidden, false);
-    assert.equal(state.news.disabled, false);
-    assert.equal(state.link.value, result.link);
-    assert.equal(state.ready.hidden, false);
+test('either Codex link copies the command and confirms only beside that link', async () => {
+  for (const index of [0, 1]) {
+    const writes = [];
+    const { links, location } = setupCopy({ async writeText(value) { writes.push(value); } });
+    const event = new Event('click', { cancelable: true });
+    await links[index].click(event);
+    assert.ok(event.defaultPrevented);
+    assert.deepEqual(writes, [copy.get('codex command')]);
+    assert.equal(links[index].nextElementSibling.textContent, copy.get('codex status'));
+    assert.equal(links[1 - index].nextElementSibling.textContent, '');
+    assert.equal(location.href, '/');
   }
-  await state.news.handlers.click();
-  assert.equal(state.status.textContent, copy.get('news saved'));
-  assert.equal(attempts, 4);
 });
 
-test('when clipboard access is blocked, selects the link for manual copying', async () => {
-  const state = setup(async () => Response.json(result));
-  await state.submit();
-  state.clipboard.writeText = async () => { throw new Error('Permission denied'); };
-  await state.copyButton.handlers.click();
-  assert.deepEqual(state.link.selection, [0, result.link.length]);
-  assert.equal(state.copyButton.textContent, 'Copy');
+test('blocked or unavailable clipboard opens the Codex instructions without a success message', async () => {
+  for (const clipboard of [undefined, { async writeText() { throw new Error('Permission denied'); } }]) {
+    const { links, location } = setupCopy(clipboard);
+    await links[0].click(new Event('click', { cancelable: true }));
+    assert.equal(location.href, copy.get('add to codex'));
+    assert.equal(links[0].nextElementSibling.textContent, '');
+  }
 });
 
-function assertFailed(state, message) {
-  assert.equal(state.feedback.textContent, copy.get(message));
-  assert.equal(state.button.textContent, 'Get my link');
-  assert.equal(state.email.value, 'reader@example.test');
-  assert.equal(state.email.readOnly, false);
-  assert.equal(state.agreement.checked, true);
-  assert.equal(state.agreement.disabled, false);
-  assert.equal(state.button.disabled, false);
-  assert.equal(state.form.hidden, false);
-  assert.equal(state.ready.hidden, true);
-  assert.equal(state.timers.size, 0);
-}
-
-for (const [name, fetch, message] of [
-  ['HTTP 400', async () => new Response(null, { status: 400 }), 'bad request'],
-  ['HTTP 429', async () => new Response(null, { status: 429 }), 'rate limited'],
-  ['HTTP 503', async () => new Response(null, { status: 503 }), 'failed'],
-  ['incomplete setup', async () => Response.json({ link: result.link, setup: {} }), 'failed'],
-  ['network error', async () => { throw new TypeError('Network unavailable'); }, 'failed'],
-]) {
-  test(`${name} shows the approved error and keeps the form editable`, async () => {
-    const state = setup(fetch);
-    await state.submit();
-    assertFailed(state, message);
+test('claims check compares both catalog totals and fails on missing or changed counts', async t => {
+  let instructions;
+  const server = createServer(async (req, res) => {
+    let body = '';
+    for await (const chunk of req) body += chunk;
+    const { id, method } = JSON.parse(body);
+    assert.equal(method, 'initialize');
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ jsonrpc: '2.0', id, result: { instructions } }));
   });
-}
-
-test('aborts after eight seconds, keeps the email, and can retry', async () => {
-  let attempts = 0;
-  const state = setup((_url, { signal }) => {
-    attempts += 1;
-    if (attempts === 2) return Promise.resolve(Response.json(result));
-    return new Promise((_resolve, reject) => {
-      signal.addEventListener('abort', () => reject(signal.reason), { once: true });
-    });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => server.close());
+  const run = () => promisify(execFile)(process.execPath, [
+    fileURLToPath(new URL('../scripts/claims-check.mjs', import.meta.url)),
+    `http://127.0.0.1:${server.address().port}/mcp`,
+  ]);
+  await t.test('accepts the site and MCP wording and rejects a missing count', async () => {
+    for (const wording of [
+      '1,230 programs in 67 countries.',
+      'The catalog has 1230 programs for grants, tax relief, cloud and compute credits. It lists 67 country and territory codes and 12 region filters.',
+      'The catalog has 1230 programs, listing 67 country and territory codes and 12 region labels.',
+    ]) {
+      instructions = wording;
+      const { stdout } = await run();
+      assert.match(stdout, /Site.*1,230 programs.*67 countries/);
+      assert.match(stdout, /MCP.*1,230 programs.*67 countries/);
+    }
+    for (const wording of [
+      'The catalog has 1230 programs and 12 region filters.',
+      'It lists 67 country and territory codes and 12 region filters.',
+    ]) {
+      instructions = wording;
+      await assert.rejects(run(), { code: 1, stderr: /Missing program or country count in MCP/ });
+    }
   });
-  const submission = state.submit();
-  assert.deepEqual([...state.timers.keys()], [8000]);
-  state.timers.get(8000)();
-  await submission;
-  assertFailed(state, 'failed');
-  await state.submit();
-  assert.equal(state.link.value, result.link);
+  for (const counts of ['1,231 programs in 67 countries', '1230 programs in 68 countries', '1230 programs in 1,068 countries']) {
+    instructions = counts;
+    await assert.rejects(run(), { code: 1, stderr: /counts differ/ });
+  }
+  instructions = 'Counts unavailable';
+  await assert.rejects(run(), { code: 1, stderr: /Missing.*MCP/ });
 });
