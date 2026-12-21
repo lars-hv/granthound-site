@@ -22,27 +22,21 @@ function words(html) {
     .replace(/\s+/g, ' ').trim();
 }
 
-test('the raw HTML includes both Claude links, the address and both complete commands', () => {
-  const address = copy.get('connector address');
-  const url = copy.get('add to claude');
-  assert.equal(new URL(url).searchParams.get('connectorUrl'), address);
-  const links = [...home.matchAll(/<a\b([^>]*)>Add to Claude<\/a>/g)];
-  assert.equal(links.length, 2);
-  for (const [, attrs] of links) {
-    assert.equal(attrs.match(/\shref="([^"]+)"/)?.[1].replaceAll('&amp;', '&'), url);
+test('the hero and closing each have both setup links without JavaScript', () => {
+  const claude = copy.get('add to claude');
+  assert.equal(new URL(claude).searchParams.get('connectorUrl'), copy.get('connector address'));
+  for (const section of ['hero', 'cta']) {
+    const markup = home.split(`data-section="${section}"`)[1].split('</section>')[0];
+    const links = [...markup.matchAll(/<a class="action" href="([^"]+)">([^<]+)<\/a>/g)];
+    assert.deepEqual(links.map(([, href, label]) => [label, href.replaceAll('&amp;', '&')]), [
+      ['Add to Claude', claude],
+      ['Add to Codex', copy.get('add to codex')],
+    ]);
+    assert.match(markup, /Add to Codex<\/a>\s*<p role="status"><\/p>/);
+    assert.doesNotMatch(markup, /<dl\b/);
   }
-
-  const fields = home.match(/<input\b[^>]*>/g);
-  assert.equal(fields.length, 1);
-  assert.match(fields[0], /\sid="link"/);
-  assert.match(fields[0], /\sreadonly\b/);
-  assert.equal(fields[0].match(/\svalue="([^"]+)"/)?.[1], address);
-
-  const commands = [...home.matchAll(/<code>(.*?)<\/code>/g)];
-  assert.deepEqual(commands.map(([, markup]) => markup.replace(/<[^>]*>/g, '')), [
-    `claude mcp add --transport http granthound ${address}`,
-    `codex mcp add granthound --url ${address}`,
-  ]);
+  const ids = [...home.matchAll(/\sid="([^"]+)"/g)].map(match => match[1]);
+  assert.equal(new Set(ids).size, ids.length);
 });
 
 test('homepage words match the approved copy', () => {
@@ -66,71 +60,65 @@ test('Privacy, Terms and Support are reachable and share the site footer', () =>
   assert.equal(words(privacy.match(/<main\b[\s\S]*?<\/main>/)?.[0]), copy.get('privacy page'));
 });
 
-function setupCopy() {
-  const input = home.match(/<input [^>]*id="link"[^>]*>/)?.[0];
-  const link = {
-    value: input.match(/value="([^"]+)"/)?.[1],
-    focus() { this.focused = true; },
-    select() { this.selected = this.value; },
-  };
-  const button = { addEventListener(type, handler) { this[type] = handler; } };
-  const clipboard = { async writeText(value) { this.value = value; } };
-  const window = {
-    setTimeout(callback) { this.reset = callback; },
-    clearTimeout() { delete this.reset; },
-  };
-  runInNewContext(read('../assets/connector.js'), {
-    document: {
-      querySelector: selector => ({ '#link': link, '#copy': button })[selector],
-    },
-    navigator: { clipboard }, window,
-  });
-  return { link, button, clipboard, window };
-}
-
-test('only the three other clients have setup rows and each command keeps the address together', () => {
-  const instructions = home.match(/<dl class="instructions">([\s\S]*?)<\/dl>/)[1];
-  const clients = [...instructions.matchAll(/<dt>(.*?)<\/dt>/g)].map(match => match[1]);
-  assert.deepEqual(clients, ['ChatGPT', 'Claude Code', 'Codex']);
-  for (const flag of ['--transport', '--url']) {
-    assert.ok(instructions.includes(`<span class="keep-word">${flag}</span>`));
-  }
-  const address = copy.get('connector address');
-  const spans = [...instructions.matchAll(/<span class="address">([^<]+)<\/span>/g)];
-  assert.deepEqual(spans.map(match => match[1]), [address, address]);
-  assert.ok(read('../assets/grant-hound.css').includes(`--address-width: ${address.length}ch;`));
+test('the homepage has no setup rows, address field or sign-up', () => {
+  assert.doesNotMatch(home, /Connector address|watch-field|instructions|<input|<button|<code|<form|signup|register\.js|#email|follows up/i);
+  assert.match(home, /<script defer src="assets\/connector\.js"><\/script>/);
+  assert.equal(home.match(/<li>/g).length, 3);
+  assert.doesNotMatch(read('../assets/connector.js'), /fetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket/);
 });
 
-test('setup is public on arrival and Support lists the same address', () => {
-  assert.doesNotMatch(home, /<form|type="(?:email|checkbox)"|signup|register\.js|#email|follows up/i);
-  assert.match(home, /<script defer src="assets\/connector\.js"><\/script>/);
-  assert.match(home, /data-focal="installer">[\s\S]*?<label for="link">Connector address<\/label>/);
-  assert.match(home, /<button [^>]*id="copy"[^>]*>Copy<\/button>/);
-  assert.equal(home.match(/<button\b/g).length, 1);
-  assert.equal(home.match(/<li>/g).length, 3);
-  const script = read('../assets/connector.js');
-  assert.doesNotMatch(script, /fetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket/);
+test('Support includes the three setup lines, Codex target and account note', () => {
   const support = read('../support/index.html');
-  assert.ok(support.includes(`<code>${copy.get('connector address')}</code>`));
+  const setup = support.split('Connect Grant Hound</h2>')[1].split('</section>')[0];
+  const lines = [...setup.matchAll(/<p\b[^>]*>(.*?)<\/p>/g)];
+  assert.deepEqual(lines.map(([, line]) => words(line)),
+    ['claude', 'codex', 'chatgpt', 'closing'].map(key => copy.get(`support ${key}`)));
+  assert.match(lines[1][0], /^<p id="codex">/);
+  assert.deepEqual([...lines[1][1].matchAll(/<code>(.*?)<\/code>/g)].map(match => match[1]),
+    [copy.get('codex command'), copy.get('connector address')]);
   assert.doesNotMatch(support, /workers\.dev/);
 });
 
-test('Copy writes the public address and briefly confirms success', async () => {
-  const { button, clipboard, window } = setupCopy();
-  await button.click();
-  assert.equal(clipboard.value, copy.get('connector address'));
-  assert.equal(button.textContent, 'Copied');
-  window.reset();
-  assert.equal(button.textContent, 'Copy');
+function setupCopy(clipboard) {
+  const links = [0, 1].map(() => ({
+    href: copy.get('add to codex'),
+    nextElementSibling: { textContent: '' },
+    addEventListener(type, handler) { this[type] = handler; },
+  }));
+  const location = { href: '/' };
+  runInNewContext(read('../assets/connector.js'), {
+    document: {
+      querySelectorAll(selector) {
+        assert.equal(selector, `a[href="${copy.get('add to codex')}"]`);
+        return links;
+      },
+    },
+    navigator: { clipboard }, window: { location },
+  });
+  return { links, location };
+}
+
+test('either Codex link copies the command and confirms only beside that link', async () => {
+  for (const index of [0, 1]) {
+    const writes = [];
+    const { links, location } = setupCopy({ async writeText(value) { writes.push(value); } });
+    const event = new Event('click', { cancelable: true });
+    await links[index].click(event);
+    assert.ok(event.defaultPrevented);
+    assert.deepEqual(writes, [copy.get('codex command')]);
+    assert.equal(links[index].nextElementSibling.textContent, copy.get('codex status'));
+    assert.equal(links[1 - index].nextElementSibling.textContent, '');
+    assert.equal(location.href, '/');
+  }
 });
 
-test('blocked clipboard access leaves the address selected for manual copying', async () => {
-  const { link, button, clipboard } = setupCopy();
-  clipboard.writeText = async () => { throw new Error('Permission denied'); };
-  await button.click();
-  assert.equal(link.focused, true);
-  assert.equal(link.selected, copy.get('connector address'));
-  assert.equal(button.textContent, 'Copy');
+test('blocked or unavailable clipboard opens the Codex instructions without a success message', async () => {
+  for (const clipboard of [undefined, { async writeText() { throw new Error('Permission denied'); } }]) {
+    const { links, location } = setupCopy(clipboard);
+    await links[0].click(new Event('click', { cancelable: true }));
+    assert.equal(location.href, copy.get('add to codex'));
+    assert.equal(links[0].nextElementSibling.textContent, '');
+  }
 });
 
 test('claims check compares both catalog totals and fails on missing or changed counts', async t => {

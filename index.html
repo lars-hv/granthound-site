@@ -38,20 +38,10 @@ M48 40 A2.7 2.7 0 1 0 53.4 40 A2.7 2.7 0 1 0 48 40 Z"/>
           <p class="subline">Your AI finds the grants, credits and tax relief you qualify for and prepares the application. You submit.</p>
         </header>
         <div class="kit-hero">
-          <div class="form-card stack domain-box" data-focal="installer">
+          <div class="form-card connector-actions" data-focal="installer">
             <a class="action" href="https://claude.ai/customize/connectors?modal=add-custom-connector&amp;connectorName=Grant%20Hound&amp;connectorUrl=https%3A%2F%2Fmcp.granthound.dev%2Fmcp">Add to Claude</a>
-            <div class="watch-field">
-              <label for="link">Connector address</label>
-              <div class="watch-controls">
-                <input id="link" type="text" value="https://mcp.granthound.dev/mcp" readonly autocomplete="off" spellcheck="false">
-                <button class="action" type="button" id="copy" aria-live="polite">Copy</button>
-              </div>
-              <dl class="instructions">
-                <div><dt>ChatGPT</dt><dd>In ChatGPT on the web, open Plugins and add a custom MCP server with this address. Your workspace must allow custom servers.</dd></div>
-                <div><dt>Claude Code</dt><dd><code>claude mcp add <span class="keep-word">--transport</span> http granthound <span class="address">https://mcp.granthound.dev/mcp</span></code></dd></div>
-                <div><dt>Codex</dt><dd><code>codex mcp add granthound <span class="keep-word">--url</span> <span class="address">https://mcp.granthound.dev/mcp</span></code></dd></div>
-              </dl>
-            </div>
+            <a class="action" href="/support/#codex">Add to Codex</a>
+            <p role="status"></p>
           </div>
           <div class="rider" aria-hidden="true"><svg viewBox="0 0 64 64"><use href="#hound"/></svg></div>
         </div>
@@ -61,7 +51,7 @@ M48 40 A2.7 2.7 0 1 0 53.4 40 A2.7 2.7 0 1 0 48 40 Z"/>
       <div class="wrap">
         <h2 id="steps-title">Too busy for grants? Hand them to your AI.</h2>
         <ol class="step-list numbered" role="list">
-          <li><h3>Connect your agent.</h3><p>Claude, ChatGPT or any agent that speaks MCP.</p></li>
+          <li><h3>Connect your agent.</h3><p>Add it to Claude or Codex.</p></li>
           <li><h3>It finds the money.</h3><p>What you qualify for, ranked by dollars per hour of your time.</p></li>
           <li><h3>It prepares the application.</h3><p>The form's questions and a draft from your facts. You review and submit.</p></li>
         </ol>
@@ -69,7 +59,7 @@ M48 40 A2.7 2.7 0 1 0 53.4 40 A2.7 2.7 0 1 0 48 40 Z"/>
     </section>
     <section class="band band-paper" data-section="coverage" aria-labelledby="coverage-title">
       <div class="wrap stack">
-        <h2 id="coverage-title">1,230 programs in 67 countries. In USD.</h2>
+        <h2 id="coverage-title">1,230 programs in 67 countries.</h2>
         <p class="subline">Grants, free compute, cloud credits and tax relief.</p>
         <p class="form-card"><strong>Vinnova Innovativa <span class="flag-word">Startups <svg class="flag" role="img" aria-label="Sweden" viewBox="0 0 16 10"><use href="#flag-SE"/></svg></span></strong> · up to $48k · closes <time datetime="2027-01-12T14:00">Tue 12 Jan 2027, 14:00</time></p>
       </div>
@@ -130,7 +120,11 @@ M48 40 A2.7 2.7 0 1 0 53.4 40 A2.7 2.7 0 1 0 48 40 Z"/>
       <div class="wrap split">
         <div class="stack setup-group">
           <h2 id="close-title">You say yes. It does the paperwork.</h2>
-          <p><a class="action" href="https://claude.ai/customize/connectors?modal=add-custom-connector&amp;connectorName=Grant%20Hound&amp;connectorUrl=https%3A%2F%2Fmcp.granthound.dev%2Fmcp">Add to Claude</a></p>
+          <div class="connector-actions">
+            <a class="action" href="https://claude.ai/customize/connectors?modal=add-custom-connector&amp;connectorName=Grant%20Hound&amp;connectorUrl=https%3A%2F%2Fmcp.granthound.dev%2Fmcp">Add to Claude</a>
+            <a class="action" href="/support/#codex">Add to Codex</a>
+            <p role="status"></p>
+          </div>
         </div>
         <div class="closing-art" aria-hidden="true">
           <svg class="rider" viewBox="0 0 64 64"><use href="#hound"/></svg>

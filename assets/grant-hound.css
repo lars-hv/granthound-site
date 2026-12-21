@@ -36,11 +36,25 @@ h1, .band-paper h2 { color: var(--color-brand); }
   --gutter: clamp(20px, 4.5vw, 4rem);
 }
 .information-page h1 { font-size: clamp(1.75rem, 1.8964rem + 2.4762vw, 4.125rem); }
-.information-page a, .information-page code { overflow-wrap: anywhere; }
+.information-page a { overflow-wrap: anywhere; }
+#codex span {
+  display: inline-block;
+  max-width: 100%;
+  overflow-x: auto;
+  vertical-align: bottom;
+  white-space: nowrap;
+}
+#codex code {
+  font: 500 .9375rem/1.6 var(--font-mono);
+  -webkit-user-select: all;
+  user-select: all;
+}
 .information-page ul { padding-inline-start: 1em; }
 .action { border: 1px solid currentColor; font-weight: 850; }
 .setup-group { container: setup / inline-size; }
-.keep-word { white-space: nowrap; }
+.connector-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.connector-actions .action { flex: 1 1 11rem; }
+.connector-actions [role="status"] { flex-basis: 100%; text-align: center; }
 .action, h1, h2, h3, .price-card.checks { overflow-wrap: normal; }
 .closing-art { aspect-ratio: 3 / 2; }
 .closing-art .rider { height: 100%; object-fit: contain; }
@@ -72,7 +86,6 @@ h1 {
   border: 0;
   border-top: 1px solid var(--rule);
 }
-.watch-field label { margin-bottom: .5rem; font: 800 var(--type-body)/1.3 var(--font-body); }
 .price-card { border: 0; border-top: 4px double currentColor; }
 .price-lines { padding-top: 0; }
 .price-lines p + p { margin-top: .4rem; }
@@ -193,7 +206,6 @@ h1, h2, h3, .kicker, .step-list.numbered li::before {
   max-width: 48ch;
   text-wrap: balance;
 }
-.kit-hero .form-card { --stack-space: var(--space-4); }
 .step-list h3, .step-list.numbered li::before { font-weight: 400; color: var(--color-brand); }
 [data-section="proof"] { padding-block: var(--space-6); }
 [data-section="proof"] .wrap { max-width: 67rem; }
@@ -376,7 +388,6 @@ h1, h2, h3, .kicker, .step-list.numbered li::before {
 @media (max-width: 47.49rem) {
   #hero-title { max-width: 10ch; font-size: clamp(2.65rem, 12vw, 5rem); }
   .kit-hero .form-card { text-align: center; }
-  .kit-hero .form-card p { margin-inline: auto; }
   .closing-art { grid-row: 1; }
 }
 
@@ -396,10 +407,7 @@ h1, h2, h3, .kicker, .step-list.numbered li::before {
 #hero-title { max-width: 20ch; }
 [data-section="hero"] .kit-hero, [data-section="hero"] .form-card { background: transparent; color: inherit; }
 [data-section="hero"] .form-card { border-color: #afc4ff; }
-.watch-field input { border-color: var(--color-ground); }
-[data-section="hero"] .watch-field input:focus-visible { transition-property: none; outline: 3px solid white; outline-offset: 3px; box-shadow: none; }
-[data-section="hero"] .domain-box .action:focus-visible,
-[data-section="cta"] .setup-group a.action:focus-visible {
+.connector-actions a.action:focus-visible {
   transition-property: none;
   outline: 3px solid var(--color-ground);
   outline-offset: 3px;
@@ -448,18 +456,6 @@ h1, h2, h3, .kicker, .step-list.numbered li::before {
   [data-section="hero"] .rider { height: clamp(13rem, 24vw, 22rem); }
 }
 
-/* Wrap the action below the field when the reader enlarges the type. */
-.domain-box .watch-controls { display: flex; flex-wrap: wrap; gap: .4rem; }
-.domain-box .watch-controls input { flex: 1 1 18em; }
-.domain-box .watch-controls button { flex: 0 0 auto; }
-@media (max-width: 30rem) {
-  .domain-box .watch-controls input { flex-basis: 100%; }
-}
-@media (max-width: 21rem) {
-  /* Give an enlarged address the space normally used by the inset. */
-  [data-section="hero"] .wrap { padding-inline: clamp(0px, 32px - 1em, .65rem); }
-  .watch-field input { padding-inline: clamp(1px, 60px - 2em, 12px); }
-}
 [data-section="coverage"] .wrap { container: coverage / inline-size; }
 @container coverage (width < 10em) {
   #coverage-title { zoom: .72; }
@@ -468,37 +464,4 @@ h1, h2, h3, .kicker, .step-list.numbered li::before {
   #close-title { zoom: .72; }
 }
 
-.skip-link:focus-visible { outline-color: var(--color-ground); }
-.domain-box > .action { width: 100%; }
-.domain-box .watch-controls .action {
-  background: transparent;
-  color: inherit;
-  border-color: currentColor;
-  padding-inline: .88em;
-  min-width: 6em;
-}
-.instructions {
-  margin-top: var(--space-3);
-  font-size: var(--type-body);
-  text-align: start;
-  overflow-wrap: anywhere;
-}
-.instructions > div { padding-block: var(--space-3); border-bottom: 1px solid #afc4ff; }
-.instructions dt { font-weight: 850; }
-.instructions dd { container-type: inline-size; }
-.instructions code {
-  font: 500 1rem/1.5 var(--font-mono);
-  overflow-wrap: normal;
-  -webkit-user-select: all;
-  user-select: all;
-}
-.instructions code .address {
-  /* Fit the monospaced address to its row only when it would overflow. */
-  display: inline-block;
-  white-space: nowrap;
-  --address-width: 30ch;
-  zoom: min(1, calc(100cqi / var(--address-width)));
-}
-@supports not (zoom: calc(1px / 1px)) {
-  .instructions code .address { font-size: min(1em, 5.3cqi); }
-}
+.skip-link:focus-visible { outline-offset: -3px; }

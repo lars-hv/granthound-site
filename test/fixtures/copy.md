@@ -1,7 +1,28 @@
 # Approved Grant Hound page copy
 
 ## Hero
-Grant Hound The grant deadline passed. Again. MONEY WITHOUT GIVING UP SHARES. Your AI finds the grants, credits and tax relief you qualify for and prepares the application. You submit. Add to Claude Connector address Copy ChatGPT In ChatGPT on the web, open Plugins and add a custom MCP server with this address. Your workspace must allow custom servers. Claude Code claude mcp add --transport http granthound https://mcp.granthound.dev/mcp Codex codex mcp add granthound --url https://mcp.granthound.dev/mcp
+Grant Hound The grant deadline passed. Again. MONEY WITHOUT GIVING UP SHARES. Your AI finds the grants, credits and tax relief you qualify for and prepares the application. You submit. Add to Claude Add to Codex
+
+## Add to Codex
+/support/#codex
+
+## Codex command
+codex mcp add granthound --url https://mcp.granthound.dev/mcp
+
+## Codex status
+Copied. Paste it in your terminal, then reopen Codex.
+
+## Support Claude
+Claude: press Add to Claude on the home page. It also works in Claude Code when you sign in with the same Claude account.
+
+## Support Codex
+Codex: run codex mcp add granthound --url https://mcp.granthound.dev/mcp, or in the Codex app open Settings, MCP servers, Add server and paste https://mcp.granthound.dev/mcp.
+
+## Support ChatGPT
+ChatGPT: on Business, Enterprise and Edu plans, open Plugins, press the plus button, choose Add custom MCP server and paste the same address.
+
+## Support closing
+No Grant Hound account is needed.
 
 ## Connector address
 https://mcp.granthound.dev/mcp
@@ -10,10 +31,10 @@ https://mcp.granthound.dev/mcp
 https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Grant%20Hound&connectorUrl=https%3A%2F%2Fmcp.granthound.dev%2Fmcp
 
 ## Steps
-Too busy for grants? Hand them to your AI. Connect your agent. Claude, ChatGPT or any agent that speaks MCP. It finds the money. What you qualify for, ranked by dollars per hour of your time. It prepares the application. The form's questions and a draft from your facts. You review and submit.
+Too busy for grants? Hand them to your AI. Connect your agent. Add it to Claude or Codex. It finds the money. What you qualify for, ranked by dollars per hour of your time. It prepares the application. The form's questions and a draft from your facts. You review and submit.
 
 ## Coverage
-1,230 programs in 67 countries. In USD. Grants, free compute, cloud credits and tax relief. Vinnova Innovativa Startups · up to $48k · closes Tue 12 Jan 2027, 14:00
+1,230 programs in 67 countries. Grants, free compute, cloud credits and tax relief. Vinnova Innovativa Startups · up to $48k · closes Tue 12 Jan 2027, 14:00
 
 ## Proof
 OUR OWN LIST · 7 DEC 2026 23 programs open for our own startup. I have a day. Which grant should I start with? Grant Hound · checking 1,230 programs EuroHPC AI Factories About $100,000 of GPU time · 62% chance · about 8 hours Draft it. Draft ready. Answer 2 questions, then you submit. Ask anything The chat we are building, with Skena's real numbers. Top grants, dollars per hour of work EuroHPC AI Factories $7.7k Eurostars $690 Almi Verifieringsmedel $600 Amount × chance ÷ hours of your work.
@@ -22,7 +43,7 @@ OUR OWN LIST · 7 DEC 2026 23 programs open for our own startup. I have a day. W
 We never keep your questions. Nothing is sent without you.
 
 ## CTA
-You say yes. It does the paperwork. Add to Claude
+You say yes. It does the paperwork. Add to Claude Add to Codex
 
 ## Skip link
 Skip to content
