@@ -137,11 +137,26 @@ test('claims check compares both catalog totals and fails on missing or changed 
     fileURLToPath(new URL('../scripts/claims-check.mjs', import.meta.url)),
     `http://127.0.0.1:${server.address().port}/mcp`,
   ]);
-  instructions = 'The catalog has 1230 programs, listing 67 country and territory codes and 12 region labels.';
-  const { stdout } = await run();
-  assert.match(stdout, /Site.*1,230 programs.*67 countries/);
-  assert.match(stdout, /MCP.*1,230 programs.*67 countries/);
-  for (const counts of ['1,231 programs in 67 countries', '1230 programs in 68 countries']) {
+  await t.test('accepts the site and MCP wording and rejects a missing count', async () => {
+    for (const wording of [
+      '1,230 programs in 67 countries.',
+      'The catalog has 1230 programs for grants, tax relief, cloud and compute credits. It lists 67 country and territory codes and 12 region filters.',
+      'The catalog has 1230 programs, listing 67 country and territory codes and 12 region labels.',
+    ]) {
+      instructions = wording;
+      const { stdout } = await run();
+      assert.match(stdout, /Site.*1,230 programs.*67 countries/);
+      assert.match(stdout, /MCP.*1,230 programs.*67 countries/);
+    }
+    for (const wording of [
+      'The catalog has 1230 programs and 12 region filters.',
+      'It lists 67 country and territory codes and 12 region filters.',
+    ]) {
+      instructions = wording;
+      await assert.rejects(run(), { code: 1, stderr: /Missing program or country count in MCP/ });
+    }
+  });
+  for (const counts of ['1,231 programs in 67 countries', '1230 programs in 68 countries', '1230 programs in 1,068 countries']) {
     instructions = counts;
     await assert.rejects(run(), { code: 1, stderr: /counts differ/ });
   }

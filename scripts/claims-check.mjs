@@ -1,10 +1,11 @@
 import { readFile } from 'node:fs/promises';
 
 function counts(text, source) {
-  const match = text?.match(/\b([\d,]+) programs(?:, listing| in| across) (\d+) (?:country and territory codes|countries)\b/i);
-  if (!match) throw new Error(`Missing program or country count in ${source}.`);
-  const programs = Number(match[1].replaceAll(',', ''));
-  const countries = Number(match[2]);
+  const programCount = text?.match(/\b(\d[\d,]*) programs\b/i)?.[1];
+  const countryCount = text?.match(/\b(\d[\d,]*) (?:country and territory codes|countries)\b/i)?.[1];
+  if (!programCount || !countryCount) throw new Error(`Missing program or country count in ${source}.`);
+  const programs = Number(programCount.replaceAll(',', ''));
+  const countries = Number(countryCount.replaceAll(',', ''));
   console.log(`${source}: ${programs.toLocaleString('en-US')} programs, ${countries} countries`);
   return { programs, countries };
 }
