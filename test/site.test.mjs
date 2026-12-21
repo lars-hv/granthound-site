@@ -22,10 +22,31 @@ function words(html) {
     .replace(/\s+/g, ' ').trim();
 }
 
+test('the raw HTML includes both Claude links, the address and both complete commands', () => {
+  const address = copy.get('connector address');
+  const url = copy.get('add to claude');
+  assert.equal(new URL(url).searchParams.get('connectorUrl'), address);
+  const links = [...home.matchAll(/<a\b([^>]*)>Add to Claude<\/a>/g)];
+  assert.equal(links.length, 2);
+  for (const [, attrs] of links) {
+    assert.equal(attrs.match(/\shref="([^"]+)"/)?.[1].replaceAll('&amp;', '&'), url);
+  }
+
+  const fields = home.match(/<input\b[^>]*>/g);
+  assert.equal(fields.length, 1);
+  assert.match(fields[0], /\sid="link"/);
+  assert.match(fields[0], /\sreadonly\b/);
+  assert.equal(fields[0].match(/\svalue="([^"]+)"/)?.[1], address);
+
+  const commands = [...home.matchAll(/<code>(.*?)<\/code>/g)];
+  assert.deepEqual(commands.map(([, markup]) => markup.replace(/<[^>]*>/g, '')), [
+    `claude mcp add --transport http granthound ${address}`,
+    `codex mcp add granthound --url ${address}`,
+  ]);
+});
+
 test('homepage words match the approved copy', () => {
-  const { commands } = setup();
-  const rendered = home.replace(/<code>.*?<\/code>/g, () => commands.shift().textContent);
-  const sections = [...rendered.matchAll(/<(?:section|div) [^>]*data-section="(\w+)"[^>]*>([\s\S]*?)(?=<(?:section|div|footer) [^>]*data-section=|<\/main>)/g)];
+  const sections = [...home.matchAll(/<(?:section|div) [^>]*data-section="(\w+)"[^>]*>([\s\S]*?)(?=<(?:section|div|footer) [^>]*data-section=|<\/main>)/g)];
   assert.deepEqual(sections.map(([, section]) => section), ['hero', 'steps', 'coverage', 'proof', 'trust', 'cta']);
   for (const [, section, markup] of sections) assert.equal(words(markup), copy.get(section), section);
   assert.equal(home.match(/class="skip-link"[^>]*>([^<]+)</)?.[1], copy.get('skip link'));
@@ -45,24 +66,14 @@ test('Privacy, Terms and Support are reachable and share the site footer', () =>
   assert.equal(words(privacy.match(/<main\b[\s\S]*?<\/main>/)?.[0]), copy.get('privacy page'));
 });
 
-function setup() {
+function setupCopy() {
   const input = home.match(/<input [^>]*id="link"[^>]*>/)?.[0];
-  assert.match(input, /\breadonly\b/);
   const link = {
     value: input.match(/value="([^"]+)"/)?.[1],
     focus() { this.focused = true; },
     select() { this.selected = this.value; },
   };
   const button = { addEventListener(type, handler) { this[type] = handler; } };
-  const links = [...home.matchAll(/<a [^>]*data-claude[^>]*>Add to Claude<\/a>/g)].map(() => ({}));
-  const commands = [...home.matchAll(/<code>(.*?)<\/code>/g)].map(([, markup]) => ({
-    textContent: words(markup),
-    style: { setProperty(name, value) { this[name] = value; } },
-    append(...parts) {
-      this.parts = parts;
-      this.textContent += parts.map(part => part.textContent ?? part).join('');
-    },
-  }));
   const clipboard = { async writeText(value) { this.value = value; } };
   const window = {
     setTimeout(callback) { this.reset = callback; },
@@ -70,13 +81,11 @@ function setup() {
   };
   runInNewContext(read('../assets/connector.js'), {
     document: {
-      createElement: tag => ({ tag, textContent: '' }),
       querySelector: selector => ({ '#link': link, '#copy': button })[selector],
-      querySelectorAll: selector => ({ '[data-claude]': links, '.instructions code': commands })[selector],
     },
     navigator: { clipboard }, window,
   });
-  return { link, button, links, commands, clipboard, window };
+  return { link, button, clipboard, window };
 }
 
 test('only the three other clients have setup rows and each command keeps the address together', () => {
@@ -86,33 +95,28 @@ test('only the three other clients have setup rows and each command keeps the ad
   for (const flag of ['--transport', '--url']) {
     assert.ok(instructions.includes(`<span class="keep-word">${flag}</span>`));
   }
-  const { commands, link } = setup();
-  assert.equal(commands.length, 2);
-  for (const command of commands) {
-    assert.deepEqual(command.parts, [' ', { tag: 'span', className: 'address', textContent: link.value }]);
-    assert.equal(command.style['--address-width'], `${link.value.length}ch`);
-  }
+  const address = copy.get('connector address');
+  const spans = [...instructions.matchAll(/<span class="address">([^<]+)<\/span>/g)];
+  assert.deepEqual(spans.map(match => match[1]), [address, address]);
+  assert.ok(read('../assets/grant-hound.css').includes(`--address-width: ${address.length}ch;`));
 });
 
-test('setup is public on arrival and both actions open the approved connector', () => {
+test('setup is public on arrival and Support lists the same address', () => {
   assert.doesNotMatch(home, /<form|type="(?:email|checkbox)"|signup|register\.js|#email|follows up/i);
   assert.match(home, /<script defer src="assets\/connector\.js"><\/script>/);
   assert.match(home, /data-focal="installer">[\s\S]*?<label for="link">Connector address<\/label>/);
   assert.match(home, /<button [^>]*id="copy"[^>]*>Copy<\/button>/);
   assert.equal(home.match(/<button\b/g).length, 1);
   assert.equal(home.match(/<li>/g).length, 3);
-  const { link, links } = setup();
   const script = read('../assets/connector.js');
   assert.doesNotMatch(script, /fetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket/);
-  assert.equal(link.value, copy.get('connector address'));
-  assert.deepEqual(links.map(a => a.href), Array(2).fill(copy.get('add to claude')));
   const support = read('../support/index.html');
-  assert.ok(support.includes(`<code>${link.value}</code>`));
+  assert.ok(support.includes(`<code>${copy.get('connector address')}</code>`));
   assert.doesNotMatch(support, /workers\.dev/);
 });
 
 test('Copy writes the public address and briefly confirms success', async () => {
-  const { button, clipboard, window } = setup();
+  const { button, clipboard, window } = setupCopy();
   await button.click();
   assert.equal(clipboard.value, copy.get('connector address'));
   assert.equal(button.textContent, 'Copied');
@@ -121,7 +125,7 @@ test('Copy writes the public address and briefly confirms success', async () => 
 });
 
 test('blocked clipboard access leaves the address selected for manual copying', async () => {
-  const { link, button, clipboard } = setup();
+  const { link, button, clipboard } = setupCopy();
   clipboard.writeText = async () => { throw new Error('Permission denied'); };
   await button.click();
   assert.equal(link.focused, true);
