@@ -7,7 +7,7 @@ Grant Hound The grant deadline passed. Again. MONEY WITHOUT GIVING UP SHARES. Yo
 /support/#codex
 
 ## Codex command
-codex mcp add granthound --url https://mcp.granthound.dev/mcp
+codex mcp add granthound --url https://granthound-mcp.domainhound.workers.dev/mcp
 
 ## Codex status
 Copied. Paste it in your terminal, then reopen Codex.
@@ -16,7 +16,7 @@ Copied. Paste it in your terminal, then reopen Codex.
 Claude: press Add to Claude on the home page. It also works in Claude Code when you sign in with the same Claude account.
 
 ## Support Codex
-Codex: run codex mcp add granthound --url https://mcp.granthound.dev/mcp, or in the Codex app open Settings, MCP servers, Add server and paste https://mcp.granthound.dev/mcp.
+Codex: run codex mcp add granthound --url https://granthound-mcp.domainhound.workers.dev/mcp, or in the Codex app open Settings, MCP servers, Add server and paste https://granthound-mcp.domainhound.workers.dev/mcp.
 
 ## Support ChatGPT
 ChatGPT: on Business, Enterprise and Edu plans, open Plugins, press the plus button, choose Add custom MCP server and paste the same address.
@@ -25,10 +25,10 @@ ChatGPT: on Business, Enterprise and Edu plans, open Plugins, press the plus but
 No Grant Hound account is needed.
 
 ## Connector address
-https://mcp.granthound.dev/mcp
+https://granthound-mcp.domainhound.workers.dev/mcp
 
 ## Add to Claude
-https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Grant%20Hound&connectorUrl=https%3A%2F%2Fmcp.granthound.dev%2Fmcp
+https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Grant%20Hound&connectorUrl=https%3A%2F%2Fgranthound-mcp.domainhound.workers.dev%2Fmcp
 
 ## Steps
 Too busy for grants? Hand them to your AI. Connect your agent. Add it to Claude or Codex. It finds the money. What you qualify for, ranked by dollars per hour of your time. It prepares the application. The form's questions and a draft from your facts. You review and submit.

@@ -74,9 +74,9 @@ test('Support includes the three setup lines, Codex target and account note', ()
   assert.deepEqual(lines.map(([, line]) => words(line)),
     ['claude', 'codex', 'chatgpt', 'closing'].map(key => copy.get(`support ${key}`)));
   assert.match(lines[1][0], /^<p id="codex">/);
+  assert.equal(copy.get('connector address'), 'https://granthound-mcp.domainhound.workers.dev/mcp');
   assert.deepEqual([...lines[1][1].matchAll(/<code>(.*?)<\/code>/g)].map(match => match[1]),
     [copy.get('codex command'), copy.get('connector address')]);
-  assert.doesNotMatch(support, /workers\.dev/);
 });
 
 function setupCopy(clipboard) {
